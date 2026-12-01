@@ -154,7 +154,7 @@ services:
   # Hugging Face revisions, and checks the SHA-256 of each file.
   images-models:
     profiles: ["images"]
-    image: curlimages/curl:8.22.0
+    image: curlimages/curl:8.23.0
     user: "0:0"
     entrypoint: ["/bin/sh", "-c"]
     command:
