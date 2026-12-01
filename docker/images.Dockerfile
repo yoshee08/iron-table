@@ -8,7 +8,7 @@
 #     all memory), no web UI, no WebP or WebM
 #   - the server runs as a non-root user
 
-FROM ubuntu:24.04 AS build
+FROM ubuntu:26.04 AS build
 ARG SD_COMMIT=79dc7ca9074d79419a46380cdb95a4524db9b74c
 ARG BUILD_JOBS=2
 # hadolint ignore=DL3008
@@ -25,7 +25,7 @@ RUN cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON \
         -DSD_WEBP=OFF -DSD_WEBM=OFF -DSD_SERVER_BUILD_FRONTEND=OFF \
     && cmake --build build --target sd-server --parallel "${BUILD_JOBS}"
 
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 # hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libgomp1 \
