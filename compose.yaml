@@ -3,6 +3,7 @@
 # IRon Table - Docker Compose deployment (spec section 11).
 #
 #   docker compose up -d                     required services
+#   docker compose --profile https up -d     + HTTPS with automatic certificates
 #   docker compose --profile redis up -d     + Redis cache and queue
 #   docker compose --profile ai up -d        + local AI model (Ollama)
 #   docker compose --profile images up -d    + local AI pictures (FLUX.2 klein, about 5 GB download)
@@ -83,6 +84,31 @@ services:
     depends_on:
       app:
         condition: service_healthy
+
+  # HTTPS (spec SEC-11): a reverse proxy with automatic certificates (Caddy, from the
+  # project image). Port 80 is for the certificate check and the redirect to HTTPS.
+  https:
+    image: ${IRON_TABLE_IMAGE:-iron-table:local}
+    profiles: ["https"]
+    restart: unless-stopped
+    entrypoint: ["frankenphp", "reverse-proxy", "--to", "app:8080", "--from"]
+    command: ["${APP_URL:?Set APP_URL in .env}"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certificates:/data/caddy
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-sS", "-o", "/dev/null", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
 
   db:
     image: pgvector/pgvector:1.0.0-pg18-bookworm
@@ -193,5 +219,6 @@ services:
 volumes:
   pgdata:
   storage:
+  certificates:
   ollama:
   imagemodels:

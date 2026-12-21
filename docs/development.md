@@ -41,6 +41,7 @@ This guide uses ASD-STE100 Simplified Technical English. It tells you how to bui
 | Stop | `docker compose down` |
 | Show logs | `docker compose logs -f` |
 | Run an Artisan command | `docker compose exec app php artisan <command>` |
+| Start with HTTPS (section 8) | `docker compose --profile https up -d` |
 | Start with Redis | `docker compose --profile redis up -d` |
 | Start with local AI | `docker compose --profile ai up -d` |
 | Rebuild after a code change | `docker compose build && docker compose up -d` |
@@ -169,6 +170,25 @@ A scenario with pictures downloads as a ZIP file: `scenario.yaml` and the folder
 - `APP_DEBUG` is `false`. Do not set it to `true` on a server that other people can reach.
 - The containers send no telemetry.
 - The web server sends security headers: a Content Security Policy (scripts, styles and data from this server only, no frames), `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy`. CI checks them.
+
+### HTTPS
+
+Without HTTPS, passwords go over the network as plain text. Use HTTPS when people connect from other computers.
+
+For automatic certificates (Let's Encrypt), you need a host name with a public DNS record, and open ports 80 and 443:
+
+1. In `.env`, set `APP_URL=https://<your host name>`, `TRUSTED_PROXIES=*` and `COMPOSE_PROFILES=https`. Keep `APP_BIND=127.0.0.1`.
+2. If `.env` has the line `SESSION_SECURE_COOKIE=false`, delete it. Without this line, the login cookie is for HTTPS only when `APP_URL` starts with `https://`.
+3. Run `docker compose up -d`. The `https` service gets the certificate and renews it. It sends HTTP visitors to HTTPS.
+
+The certificates are in the volume `certificates`. They are not in the backup, because the service can get new ones.
+
+On a private network, use your own reverse proxy with the certificate of your organization:
+
+1. Run the proxy on the same host. Let it forward all paths, with WebSockets, to `http://127.0.0.1:8080`. It must replace the `X-Forwarded-For`, `X-Forwarded-Host` and `X-Forwarded-Proto` headers.
+2. Set `APP_URL` and `TRUSTED_PROXIES=*`, and keep `APP_BIND=127.0.0.1`. Do not set `COMPOSE_PROFILES`.
+
+Do not use `TRUSTED_PROXIES=*` when people can connect to the application port directly. They could then send a false address to the audit log and the login limit.
 
 ### Audit log
 

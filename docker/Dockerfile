@@ -117,7 +117,7 @@ RUN php artisan package:discover --ansi \
 
 USER app
 
-# 8080: a non-root user can bind it. TLS is at a reverse proxy.
+# 8080: HTTP. The "https" service in compose.yaml gives HTTPS.
 EXPOSE 8080
 
 # The base image's check needs the Caddy admin port, which is off. Each role
