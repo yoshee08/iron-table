@@ -85,7 +85,7 @@ services:
         condition: service_healthy
 
   db:
-    image: pgvector/pgvector:0.8.7-pg18
+    image: pgvector/pgvector:1.0.0-pg18
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_DATABASE:-iron_table}
