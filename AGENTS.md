@@ -29,7 +29,7 @@ These rules apply to every AI assistant that works in this repository. They repl
 ## 4. Branches and merges
 
 - Do not push to `main`. Make a branch and open a pull request.
-- Merge only when all CI jobs pass. GitHub cannot enforce this on a free private repository, so obey this rule.
+- Merge only when all CI jobs pass. Branch protection on `main` requires the CI jobs and a pull request.
 
 ## 5. Source of truth
 
