@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# "test && ok || fail" is safe in this file: ok, warn and fail always succeed.
+# shellcheck disable=SC2015
 #
 # Checks a running installation through its public address (APP_URL in .env).
 # Run it after "docker compose up -d", on the server, from any folder.
@@ -9,9 +11,7 @@
 # Exit code: 0 when there is no FAIL.
 
 set -uo pipefail
-# "test && ok || fail" is safe here: ok and fail always succeed.
-# shellcheck disable=SC2015
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 
 fails=0
 warns=0
