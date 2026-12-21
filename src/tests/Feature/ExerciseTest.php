@@ -435,7 +435,9 @@ class ExerciseTest extends TestCase
         $this->assertSame(['Reporting a Suspected Incident'], array_map(fn ($section) => $section->title, $coverage['used']));
         $this->assertSame(['Severity Table'], array_map(fn ($section) => $section->title, $coverage['missed']));
         $this->assertSame(['Containment'], array_map(fn ($section) => $section->title, $coverage['extra']));
-        $this->actingAs($this->moderator)->get("/exercises/{$exercise->id}/review")->assertOk()->assertSeeText('Missed (expected, not cited): 2 Severity Table');
+        $this->actingAs($this->moderator)->get("/exercises/{$exercise->id}/review")->assertOk()->assertSeeText('Missed (expected, not cited): 2 Severity Table')
+            ->assertSeeText('1 Reporting a Suspected Incident (cited)')->assertSeeText('2 Severity Table (not cited)')
+            ->assertSeeText('3 Containment (cited)')->assertSeeText('4 External Reporting (not cited)');
     }
 
     public function test_the_after_action_report_becomes_final_with_an_evidence_package(): void
@@ -448,7 +450,8 @@ class ExerciseTest extends TestCase
         $this->actingAs($this->moderator)->post("/exercises/{$exercise->id}/findings", ['type' => 'strength', 'text' => 'Fast report to security.']);
 
         $this->actingAs($this->moderator)->get("/exercises/{$exercise->id}/report")->assertOk()
-            ->assertSee('After-action report: '.$exercise->title)->assertSee('Pat Player')->assertSee('Fast report to security.');
+            ->assertSee('After-action report: '.$exercise->title)->assertSee('Pat Player')->assertSee('Fast report to security.')
+            ->assertSee('1 Reporting a Suspected Incident (not cited)');
         $this->actingAs($this->moderator)->post("/exercises/{$exercise->id}/report", ['tlp' => 'TLP:GREEN', 'summary' => 'A phishing email led to a mailbox rule.', 'phases' => ['detection' => 'The team found the rule fast.']])
             ->assertSessionHasNoErrors();
         $this->actingAs($this->moderator)->post("/exercises/{$exercise->id}/report/final")->assertSessionHasErrors('report');

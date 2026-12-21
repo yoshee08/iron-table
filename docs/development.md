@@ -116,7 +116,7 @@ Screens update immediately through the live connection. If the connection drops,
 Open **Exercises** > **Review** (moderators only).
 
 - **Rubric**: mark each item as met, partly met or not met. Met gives all points, partly met half. To give other points, write a reason. The score shows by IR phase (the `phase` of the inject) and in total.
-- **Objectives**: give each objective an HSEEP rating. A rating needs a justification.
+- **Objectives**: give each objective an HSEEP rating. A rating needs a justification. Under each objective, the screen shows its plan sections and if a response cited them. The AAR shows them too. To link an objective to plan sections, write it in the scenario as a block: `text:` and `plan:` with a list of plan concepts (see the example scenario).
 - **Plan coverage**: the plan sections that were expected and cited (used), expected and not cited (missed), cited and not expected (extra), and the responses without plan coverage.
 - **Parking lot**: the topics from the session.
 - **Findings**: record strengths, weaknesses and plan gaps. A corrective action needs an owner and a due date. An action is overdue from the day after its due date. Overdue actions are marked. After a later exercise tests the action again, select that exercise in **Re-tested in** and select **Save**.

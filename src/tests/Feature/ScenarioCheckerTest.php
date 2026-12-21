@@ -100,9 +100,19 @@ class ScenarioCheckerTest extends TestCase
     {
         $errors = $this->errors(concepts: ['reporting_procedure', 'severity_table', 'external_reporting']);
         $this->assertCount(1, $errors);
-        $this->assertStringStartsWith('No section of the IR plan has the plan concept containment (used in inject inj-2a, inj-2b).', $errors[0]);
+        $this->assertStringStartsWith('No section of the IR plan has the plan concept containment (used in inject inj-2a, inject inj-2b, objective 3).', $errors[0]);
 
         $this->assertSame(['There is no IR plan. Upload the plan, then set the plan concepts on its sections.'], $this->errors(concepts: null));
+    }
+
+    public function test_an_objective_is_text_or_a_block_with_plan_concepts(): void
+    {
+        $data = (new ScenarioChecker)->read($this->source());
+        $this->assertSame(['text' => 'Decide on containment and on external reporting.', 'plan' => ['containment', 'external_reporting']], ScenarioChecker::objective($data['objectives'][2]));
+        $this->assertSame(['text' => 'Contain it.', 'plan' => []], ScenarioChecker::objective('Contain it.'));
+
+        $this->expectExceptionMessage('Objective 1 must be text, or a block with text and plan (a list of plan concepts).');
+        (new ScenarioChecker)->read($this->source(['  - text: Report a suspected' => '  - txt: Report a suspected']));
     }
 
     public function test_a_fixed_value_that_is_not_a_fact_is_an_error(): void

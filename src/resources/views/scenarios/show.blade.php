@@ -48,7 +48,8 @@
         <h2 class="mb-2 text-lg font-semibold">Objectives</h2>
         <ul class="mb-8 list-disc pl-5 text-sm">
             @foreach ($filled['objectives'] as $objective)
-                <li>{{ $objective }}</li>
+                @php($objective = ScenarioChecker::objective($objective))
+                <li>{{ $objective['text'] }}@if ($objective['plan'] !== []) <span class="font-mono text-xs">({{ implode(', ', $objective['plan']) }})</span>@endif</li>
             @endforeach
         </ul>
     @endif
