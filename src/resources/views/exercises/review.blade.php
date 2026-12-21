@@ -120,6 +120,23 @@
                 @if ($finding->action)
                     <p class="mt-1">Action: {{ $finding->action }}@if ($finding->control) (control or process: {{ $finding->control }})@endif · Owner: {{ $finding->owner }} · Due: {{ $finding->due_date?->toDateString() }}@if ($finding->documents) · Update: {{ $finding->documents }}@endif</p>
                     <p class="mt-1">Status: <strong>{{ $finding->status === 'done' ? 'Done' : 'Open' }}</strong>@if ($finding->isOverdue()) <strong class="text-red-700 dark:text-red-400">(overdue)</strong>@endif</p>
+                    @if ($laterExercises->isNotEmpty())
+                        <form method="POST" action="{{ route('exercises.findings.update', [$exercise, $finding]) }}" class="mt-2 flex flex-wrap items-center gap-2">
+                            @csrf
+                            @method('PUT')
+                            <label for="retest-{{ $finding->id }}">Re-tested in</label>
+                            <select id="retest-{{ $finding->id }}" name="retest_exercise_id" class="max-w-full rounded border border-zinc-300 bg-white px-2 py-1 dark:border-zinc-700 dark:bg-zinc-950">
+                                <option value="">Not re-tested</option>
+                                @foreach ($laterExercises as $later)
+                                    <option value="{{ $later->id }}" @selected($later->id === $finding->retest_exercise_id)>{{ $later->label() }}</option>
+                                @endforeach
+                            </select>
+                            <button type="submit" class="underline underline-offset-4">Save</button>
+                            @if ($finding->retest)
+                                <a href="{{ route('exercises.review', $finding->retest) }}" class="underline underline-offset-4">Open the re-test</a>
+                            @endif
+                        </form>
+                    @endif
                 @endif
                 <div class="mt-2 flex gap-3">
                     @if ($finding->action)

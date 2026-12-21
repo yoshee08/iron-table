@@ -386,13 +386,40 @@ class ExerciseTest extends TestCase
 
         $download = $this->actingAs($this->moderator)->get('/actions/poam.csv')->assertOk()->assertDownload('poam-2026-12-21.csv');
         $rows = array_map(fn ($line) => str_getcsv($line, escape: ''), explode("\n", trim((string) $download->getContent())));
-        $this->assertSame(['id', 'weakness', 'control', 'corrective_action', 'owner', 'identified_on', 'due_date', 'status', 'source_exercise', 'documents_to_update'], $rows[0]);
+        $this->assertSame(['id', 'weakness', 'control', 'corrective_action', 'owner', 'identified_on', 'due_date', 'status', 'source_exercise', 'documents_to_update', 'retested_in'], $rows[0]);
         $this->assertSame([['Completed action.', 'Done'], ["'=1+1", 'Overdue'], ['Due today.', 'Open']], array_map(fn ($row) => [$row[3], $row[7]], array_slice($rows, 1)));
-        $this->assertSame(['Weakness: A weak point.', '3.6.1', "'=1+1", 'CISO', '2026-12-21', '2026-12-20', 'Overdue', 'Second exercise', ''], array_slice($rows[2], 1));
+        $this->assertSame(['Weakness: A weak point.', '3.6.1', "'=1+1", 'CISO', '2026-12-21', '2026-12-20', 'Overdue', 'Second exercise', '', ''], array_slice($rows[2], 1));
         $this->assertSame(1, AuditEvent::query()->where('action', 'actions.export')->count());
 
         $this->actingAs($this->player)->get('/actions')->assertForbidden();
         $this->actingAs($this->player)->get('/actions/poam.csv')->assertForbidden();
+    }
+
+    public function test_a_corrective_action_links_to_the_later_exercise_that_tested_it_again(): void
+    {
+        $this->travelTo('2026-12-21 10:00');
+        [$first, $second] = [$this->exercise(), $this->exercise()];
+        $second->forceFill(['title' => 'Second exercise'])->save();
+        $action = ['type' => 'weakness', 'text' => 'A weak point.', 'action' => 'Correct it.', 'owner' => 'CISO', 'due_date' => '2026-12-31'];
+        $this->actingAs($this->moderator)->post("/exercises/{$first->id}/findings", $action);
+        $this->actingAs($this->moderator)->post("/exercises/{$second->id}/findings", $action);
+        $finding = $first->findings()->sole();
+        $url = "/exercises/{$first->id}/findings/{$finding->id}";
+
+        $this->actingAs($this->moderator)->put($url, ['retest_exercise_id' => $second->id])->assertSessionHasNoErrors();
+        $this->assertSame([$second->id, 'open'], [$finding->fresh()->retest_exercise_id, $finding->fresh()->status]);
+        $this->actingAs($this->moderator)->get("/exercises/{$first->id}/review")->assertOk()->assertSee('Second exercise (2026-12-21)')->assertSee('Open the re-test');
+        $this->assertStringContainsString('Second exercise (2026-12-21)', (string) $this->actingAs($this->moderator)->get('/actions/poam.csv')->getContent());
+
+        // The same exercise or an earlier exercise is not a re-test.
+        $this->actingAs($this->moderator)->put($url, ['retest_exercise_id' => $first->id])->assertSessionHasErrors('retest_exercise_id');
+        $this->actingAs($this->moderator)->put("/exercises/{$second->id}/findings/{$second->findings()->sole()->id}", ['retest_exercise_id' => $first->id])->assertSessionHasErrors('retest_exercise_id');
+
+        // A change of the status keeps the link. The deletion of the later exercise removes only the link.
+        $this->actingAs($this->moderator)->put($url, ['status' => 'done']);
+        $this->assertSame($second->id, $finding->fresh()->retest_exercise_id);
+        $this->actingAs($this->moderator)->delete("/exercises/{$second->id}");
+        $this->assertSame([null, 'done'], [$finding->fresh()->retest_exercise_id, $finding->fresh()->status]);
     }
 
     public function test_the_review_shows_the_plan_coverage_of_the_exercise(): void

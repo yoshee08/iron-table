@@ -28,6 +28,16 @@ class Finding extends Model
     }
 
     /**
+     * The later exercise that tested the corrective action again.
+     *
+     * @return BelongsTo<Exercise, $this>
+     */
+    public function retest(): BelongsTo
+    {
+        return $this->belongsTo(Exercise::class, 'retest_exercise_id');
+    }
+
+    /**
      * An open action is overdue from the day after its due date.
      */
     public function isOverdue(): bool

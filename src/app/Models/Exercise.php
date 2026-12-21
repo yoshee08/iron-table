@@ -49,6 +49,14 @@ class Exercise extends Model
         Storage::deleteDirectory('reports/'.$this->id);
     }
 
+    /**
+     * The title and the date, because two exercises can have the same title.
+     */
+    public function label(): string
+    {
+        return $this->title.' ('.($this->started_at ?? $this->created_at)->toDateString().')';
+    }
+
     protected function casts(): array
     {
         return [
