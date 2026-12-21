@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# IRon Table - one image, three roles (app, reverb, worker).
+# IRon Table - one image, four roles (app, reverb, worker, scheduler).
 # The role is the first argument to the entrypoint (see docker/entrypoint.sh).
 #
 # Targets:
@@ -13,7 +13,7 @@
 # ---------------------------------------------------------------------------
 # PHP dependencies, production (no dev packages)
 # ---------------------------------------------------------------------------
-FROM composer:2.11.1 AS vendor
+FROM composer:2.11.2 AS vendor
 WORKDIR /app
 COPY src/composer.json src/composer.lock ./
 # The composer image does not have the runtime PHP extensions (pdo_pgsql,
@@ -35,7 +35,7 @@ RUN composer dump-autoload \
 # ---------------------------------------------------------------------------
 # PHP dependencies, with dev packages (test target only)
 # ---------------------------------------------------------------------------
-FROM composer:2.11.1 AS vendor-dev
+FROM composer:2.11.2 AS vendor-dev
 WORKDIR /app
 COPY src/composer.json src/composer.lock ./
 RUN composer install \
@@ -50,7 +50,7 @@ RUN composer dump-autoload --no-scripts --optimize
 # ---------------------------------------------------------------------------
 # Front-end assets (Vite build)
 # ---------------------------------------------------------------------------
-FROM node:26.13-alpine AS assets
+FROM node:26.15-alpine AS assets
 WORKDIR /app
 COPY src/package.json src/package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -60,7 +60,7 @@ RUN npm run build
 # ---------------------------------------------------------------------------
 # Base: FrankenPHP, PHP extensions and settings (shared by test and runtime)
 # ---------------------------------------------------------------------------
-FROM dunglas/frankenphp:1.13.6-php8.4-bookworm AS base
+FROM dunglas/frankenphp:1.14.2-php8.4-bookworm AS base
 
 # Debian security updates (CI fails on fixable critical findings) and curl for
 # health checks. The base image tag pins the Debian release.
@@ -117,7 +117,7 @@ RUN php artisan package:discover --ansi \
 
 USER app
 
-# 8080: a non-root user can bind it. TLS is at a reverse proxy.
+# 8080: HTTP. The "https" service in compose.yaml gives HTTPS.
 EXPOSE 8080
 
 # The base image's check needs the Caddy admin port, which is off. Each role

@@ -15,7 +15,7 @@ This guide uses ASD-STE100 Simplified Technical English. It tells you how to bui
 | --- | --- |
 | `src/` | The Laravel application (PHP code, views, tests, Composer and npm files) |
 | `compose.yaml` | The Docker Compose deployment: services, volumes and profiles |
-| `docker/Dockerfile` | The one image for the three roles: `app`, `reverb` and `worker` |
+| `docker/Dockerfile` | The one image for the four roles: `app`, `reverb`, `worker` and `scheduler` |
 | `docker/entrypoint.sh` | Starts the role that the container receives |
 | `docker/Caddyfile` | Web server: the PHP app and the live-update path `/app/*` on one port |
 | `docker/php/iron-table.ini` | PHP settings for production |
@@ -41,6 +41,7 @@ This guide uses ASD-STE100 Simplified Technical English. It tells you how to bui
 | Stop | `docker compose down` |
 | Show logs | `docker compose logs -f` |
 | Run an Artisan command | `docker compose exec app php artisan <command>` |
+| Start with HTTPS (section 8) | `docker compose --profile https up -d` |
 | Start with Redis | `docker compose --profile redis up -d` |
 | Start with local AI | `docker compose --profile ai up -d` |
 | Rebuild after a code change | `docker compose build && docker compose up -d` |
@@ -60,6 +61,7 @@ This guide uses ASD-STE100 Simplified Technical English. It tells you how to bui
 - `./scripts/backup.sh` writes one file to `backups/` with the database and the uploaded files.
 - `./scripts/restore.sh backups/<file>.tar` replaces all data with the backup. It asks first.
 - A backup does not contain `.env`. Keep a safe copy of `APP_KEY`. The restore needs the same `APP_KEY`.
+- **Retention** (spec SEC-07): set `RETENTION_DAYS` in `.env` to the period of your records policy, then run `docker compose up -d`. Each day at 03:00 (UTC) the `scheduler` service deletes each exercise that ended more than that many days ago (or that did not change for that many days, if its session never ended). It deletes the records, guest accounts, pictures and report files of the exercise. The audit log keeps its events. `0` (the default) keeps all exercises. Download the evidence package of an exercise before its period ends. To run the deletion now: `docker compose exec app php artisan iron-table:retention`.
 
 ## 7. First administrator and users
 
@@ -91,6 +93,7 @@ This guide uses ASD-STE100 Simplified Technical English. It tells you how to bui
 
 1. Open **Exercises** > **Prepare an exercise**. Select a scenario that passes the consistency check. The exercise keeps a copy of the scenario and of the current IR plan version.
 2. Add the participants. Give each one an exercise role (participant, scribe or observer) and a plan role, for example CISO.
+   - **Guests** (people without an account): select **Turn guest access on**. Give the guests the session code and the join link (`/join`). A guest types the code and a name, and becomes a participant of this exercise only. A guest sees only the live screen. Set the plan role of each guest in the participant list. The code stops working, and guests are logged out, when the session ends. Select **Turn guest access off** to stop new guests at any time.
 3. Open **Control**. Select **Start the session**.
 4. Release the injects. The timeline marks the suggested next inject. You can release any inject, for example a branch.
 5. Participants open **Live screen**. They see the injects and the artifacts, and send responses that cite plan sections.
@@ -167,6 +170,25 @@ A scenario with pictures downloads as a ZIP file: `scenario.yaml` and the folder
 - `APP_DEBUG` is `false`. Do not set it to `true` on a server that other people can reach.
 - The containers send no telemetry.
 - The web server sends security headers: a Content Security Policy (scripts, styles and data from this server only, no frames), `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy`. CI checks them.
+
+### HTTPS
+
+Without HTTPS, passwords go over the network as plain text. Use HTTPS when people connect from other computers.
+
+For automatic certificates (Let's Encrypt), you need a host name with a public DNS record, and open ports 80 and 443:
+
+1. In `.env`, set `APP_URL=https://<your host name>`, `TRUSTED_PROXIES=*` and `COMPOSE_PROFILES=https`. Keep `APP_BIND=127.0.0.1`.
+2. If `.env` has the line `SESSION_SECURE_COOKIE=false`, delete it. Without this line, the login cookie is for HTTPS only when `APP_URL` starts with `https://`.
+3. Run `docker compose up -d`. The `https` service gets the certificate and renews it. It sends HTTP visitors to HTTPS.
+
+The certificates are in the volume `certificates`. They are not in the backup, because the service can get new ones.
+
+On a private network, use your own reverse proxy with the certificate of your organization:
+
+1. Run the proxy on the same host. Let it forward all paths, with WebSockets, to `http://127.0.0.1:8080`. It must replace the `X-Forwarded-For`, `X-Forwarded-Host` and `X-Forwarded-Proto` headers.
+2. Set `APP_URL` and `TRUSTED_PROXIES=*`, and keep `APP_BIND=127.0.0.1`. Do not set `COMPOSE_PROFILES`.
+
+Do not use `TRUSTED_PROXIES=*` when people can connect to the application port directly. They could then send a false address to the audit log and the login limit.
 
 ### Audit log
 
