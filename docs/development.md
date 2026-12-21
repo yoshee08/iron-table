@@ -61,7 +61,7 @@ This guide uses ASD-STE100 Simplified Technical English. It tells you how to bui
 - `./scripts/backup.sh` writes one file to `backups/` with the database and the uploaded files.
 - `./scripts/restore.sh backups/<file>.tar` replaces all data with the backup. It asks first.
 - A backup does not contain `.env`. Keep a safe copy of `APP_KEY`. The restore needs the same `APP_KEY`.
-- **Retention** (spec SEC-07): set `RETENTION_DAYS` in `.env` to the period of your records policy, then run `docker compose up -d`. Each day at 03:00 (UTC) the `scheduler` service deletes each exercise that ended more than that many days ago (or that did not change for that many days, if its session never ended). It deletes the records, guest accounts, pictures and report files of the exercise. The audit log keeps its events. `0` (the default) keeps all exercises. Download the evidence package of an exercise before its period ends. To run the deletion now: `docker compose exec app php artisan iron-table:retention`.
+- **Retention** (spec SEC-07): set `RETENTION_DAYS` in `.env` to the period of your records policy, then run `docker compose up -d`. Each day at 03:00 (UTC) the `scheduler` service deletes each exercise that ended more than that many days ago (or that did not change for that many days, if its session never ended). It deletes the records, guest accounts, pictures and report files of the exercise. The audit log keeps its events. `0` (the default) keeps all exercises. Download the evidence package of an exercise and the POA&M before its period ends: the deletion also removes its corrective actions, open or completed. To run the deletion now: `docker compose exec app php artisan iron-table:retention`.
 
 ## 7. First administrator and users
 
@@ -119,7 +119,8 @@ Open **Exercises** > **Review** (moderators only).
 - **Objectives**: give each objective an HSEEP rating. A rating needs a justification.
 - **Plan coverage**: the plan sections that were expected and cited (used), expected and not cited (missed), cited and not expected (extra), and the responses without plan coverage.
 - **Parking lot**: the topics from the session.
-- **Findings**: record strengths, weaknesses and plan gaps. A corrective action needs an owner and a due date. Overdue actions are marked.
+- **Findings**: record strengths, weaknesses and plan gaps. A corrective action needs an owner and a due date. An action is overdue from the day after its due date. Overdue actions are marked.
+- **Actions** (in the main menu): see the open corrective actions of all exercises. Select **Download the POA&M (CSV)** to get the open and the completed actions as rows for your plan of action and milestones. The file has one row for each action: ID, weakness, control, corrective action, owner, date found, due date, status, exercise and documents to update.
 
 ### After-action report and evidence
 
@@ -194,7 +195,7 @@ Do not use `TRUSTED_PROXIES=*` when people can connect to the application port d
 
 ### Audit log
 
-- The audit log records logins, failed logins, lockouts, password resets, each change (each form that a logged-in user sends) and each download of a plan, a scenario, an AAR PDF or an evidence package. An event has the time, the user, the route name, the route parameters (record IDs), the HTTP status and the IP address. It never has the form input.
+- The audit log records logins, failed logins, lockouts, password resets, each change (each form that a logged-in user sends) and each download of a plan, a scenario, an AAR PDF, an evidence package or the POA&M. An event has the time, the user, the route name, the route parameters (record IDs), the HTTP status and the IP address. It never has the form input.
 - Administrators see the log at **Audit log** (`/admin/audit`). **Check the chain** checks all events.
 - Each event has the SHA-256 hash of the event before it. A PostgreSQL trigger stops updates, deletes and `TRUNCATE`. To check the chain from the command line, run `docker compose exec app php artisan iron-table:audit-verify`. It fails if an event was changed or deleted.
 - Limitation: the database role of the application owns the table, so it can turn off the trigger. The hash chain then shows the change. A deletion of the newest events does not break the chain. Keep backups, so that you can compare.

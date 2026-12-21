@@ -2,6 +2,7 @@
 
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use App\Http\Controllers\ActionController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AiScenarioController;
@@ -97,6 +98,10 @@ Route::middleware('auth')->group(function () {
             Route::post('/exercises/{exercise}/findings', [ReviewController::class, 'addFinding'])->name('exercises.findings.store');
             Route::put('/exercises/{exercise}/findings/{finding}', [ReviewController::class, 'updateFinding'])->scopeBindings()->name('exercises.findings.update');
             Route::delete('/exercises/{exercise}/findings/{finding}', [ReviewController::class, 'deleteFinding'])->scopeBindings()->name('exercises.findings.destroy');
+
+            // Corrective actions of all exercises and the POA&M export (backlog B5).
+            Route::get('/actions', [ActionController::class, 'index'])->name('actions.index');
+            Route::get('/actions/poam.csv', [ActionController::class, 'export'])->name('actions.export');
 
             // After-action report and evidence export (spec sections 4.5, 8.4 and 8.5).
             Route::get('/exercises/{exercise}/report', [ReportController::class, 'show'])->name('exercises.report');

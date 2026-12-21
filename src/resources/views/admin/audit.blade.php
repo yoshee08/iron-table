@@ -2,7 +2,7 @@
 <x-layouts.app title="Audit log">
     <p class="mb-4 max-w-3xl text-sm">
         The audit log records logins, failed logins, password resets, each change and each download of a plan,
-        a scenario, a report or an evidence package. Nobody can change or delete an event. Each event has the
+        a scenario, a report, an evidence package or the POA&amp;M. Nobody can change or delete an event. Each event has the
         hash of the event before it, so a change in the database breaks the chain.
     </p>
 

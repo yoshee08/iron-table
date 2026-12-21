@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Events\ExerciseChanged;
 use App\Http\Controllers\ReviewController;
+use App\Models\AuditEvent;
 use App\Models\Exercise;
 use App\Models\IrPlan;
 use App\Models\Scenario;
@@ -363,6 +364,35 @@ class ExerciseTest extends TestCase
         $this->assertSame('done', $finding->fresh()->status);
         $this->actingAs($this->moderator)->delete("{$url}/{$finding->id}");
         $this->assertSame(1, $exercise->findings()->count());
+    }
+
+    public function test_the_open_actions_of_all_exercises_are_on_one_page_and_export_as_poam_rows(): void
+    {
+        $this->travelTo('2026-12-21 10:00');
+        [$first, $second] = [$this->exercise(), $this->exercise()];
+        $second->forceFill(['title' => 'Second exercise'])->save();
+        $add = fn (Exercise $exercise, string $action, string $due) => $this->actingAs($this->moderator)
+            ->post("/exercises/{$exercise->id}/findings", ['type' => 'weakness', 'text' => 'A weak point.', 'control' => '3.6.1', 'action' => $action, 'owner' => 'CISO', 'due_date' => $due])
+            ->assertSessionHasNoErrors();
+        $add($first, 'Due today.', '2026-12-21');
+        $add($second, '=1+1', '2026-12-20');
+        $add($first, 'Completed action.', '2026-12-01');
+        $first->findings()->where('action', 'Completed action.')->update(['status' => 'done']);
+        $this->actingAs($this->moderator)->post("/exercises/{$first->id}/findings", ['type' => 'strength', 'text' => 'Fast report to security.']);
+
+        $this->actingAs($this->moderator)->get('/actions')->assertOk()
+            ->assertSeeInOrder(['2026-12-20', 'Overdue', '=1+1', 'Second exercise', '2026-12-21', 'Due today.'])
+            ->assertDontSee('Completed action.')->assertDontSee('Fast report to security.');
+
+        $download = $this->actingAs($this->moderator)->get('/actions/poam.csv')->assertOk()->assertDownload('poam-2026-12-21.csv');
+        $rows = array_map(fn ($line) => str_getcsv($line, escape: ''), explode("\n", trim((string) $download->getContent())));
+        $this->assertSame(['id', 'weakness', 'control', 'corrective_action', 'owner', 'identified_on', 'due_date', 'status', 'source_exercise', 'documents_to_update'], $rows[0]);
+        $this->assertSame([['Completed action.', 'Done'], ["'=1+1", 'Overdue'], ['Due today.', 'Open']], array_map(fn ($row) => [$row[3], $row[7]], array_slice($rows, 1)));
+        $this->assertSame(['Weakness: A weak point.', '3.6.1', "'=1+1", 'CISO', '2026-12-21', '2026-12-20', 'Overdue', 'Second exercise', ''], array_slice($rows[2], 1));
+        $this->assertSame(1, AuditEvent::query()->where('action', 'actions.export')->count());
+
+        $this->actingAs($this->player)->get('/actions')->assertForbidden();
+        $this->actingAs($this->player)->get('/actions/poam.csv')->assertForbidden();
     }
 
     public function test_the_review_shows_the_plan_coverage_of_the_exercise(): void
