@@ -22,6 +22,7 @@ This guide uses ASD-STE100 Simplified Technical English. It tells you how to bui
 | `.env.example` | All settings, with comments. Copy it to `.env`. |
 | `scripts/setup.sh`, `scripts/setup.ps1` | Makes `.env` with random secrets (first start). `setup.ps1` is for Windows (PowerShell). |
 | `scripts/backup.sh`, `scripts/restore.sh` | Back up and restore the database and uploaded files |
+| `scripts/check.sh` | Checks a running installation through `APP_URL` (read-only) |
 | `.github/` | CI workflows, CI check scripts (`.github/ci/`), Dependabot, security policy |
 | `docs/` | Design specification and guides |
 
@@ -31,7 +32,8 @@ This guide uses ASD-STE100 Simplified Technical English. It tells you how to bui
 2. Optional: change other settings in `.env`, for example `APP_URL`.
 3. Start the services: `docker compose up -d`. The first start builds the image.
 4. Wait until all services show `healthy`: `docker compose ps`.
-5. Open `APP_URL` in a browser. The default is http://localhost:8080.
+5. Run `./scripts/check.sh`. It checks the services, the security headers, the live updates and, for an `https://` address, the certificate, the redirect and the login cookie. Correct each `FAIL` line.
+6. Open `APP_URL` in a browser. The default is http://localhost:8080.
 
 ## 4. Daily commands
 
@@ -183,6 +185,7 @@ For automatic certificates (Let's Encrypt), you need a host name with a public D
 1. In `.env`, set `APP_URL=https://<your host name>`, `TRUSTED_PROXIES=*` and `COMPOSE_PROFILES=https`. Keep `APP_BIND=127.0.0.1`.
 2. If `.env` has the line `SESSION_SECURE_COOKIE=false`, delete it. Without this line, the login cookie is for HTTPS only when `APP_URL` starts with `https://`.
 3. Run `docker compose up -d`. The `https` service gets the certificate and renews it. It sends HTTP visitors to HTTPS.
+4. Run `./scripts/check.sh` on the server. All lines in the HTTPS part must show `OK`.
 
 The certificates are in the volume `certificates`. They are not in the backup, because the service can get new ones.
 

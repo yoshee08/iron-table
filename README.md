@@ -37,6 +37,7 @@ Your data is kept.
 | --- | --- |
 | Start again | `docker compose up -d` |
 | See if it is running | `docker compose ps` |
+| Check the installation | `./scripts/check.sh` |
 | See the logs | `docker compose logs -f` |
 | Update to the latest version | `git pull && docker compose up -d --build` |
 | Back up all data | `./scripts/backup.sh` |
