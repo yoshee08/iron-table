@@ -163,6 +163,9 @@ jobs:
       - name: Check the running stack (health, live updates, first administrator)
         run: ./.github/ci/check-stack.sh
 
+      - name: Run the user check script (scripts/check.sh)
+        run: ./scripts/check.sh
+
       - name: Check HTTPS (certificate, redirect, live updates, secure cookie)
         run: ./.github/ci/check-https.sh
 

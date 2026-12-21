@@ -44,6 +44,9 @@ curl -sS -o /dev/null --cacert "$ca" -H "Cookie: $cookies" -H 'X-Forwarded-For: 
 [ "$(psql_db "SELECT count(*) FROM audit_events WHERE action = 'login.failed'")" = "1" ]
 [ "$(psql_db "SELECT count(*) FROM audit_events WHERE ip = '203.0.113.9'")" = "0" ]
 
+echo "The user check script with HTTPS"
+CA_FILE="$ca" ./scripts/check.sh
+
 docker compose stop https
 mv .env.http .env
 docker compose up -d --wait --wait-timeout 180
