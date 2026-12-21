@@ -12,10 +12,14 @@ meta:
   difficulty: beginner
   tags: [T1566, T1114.003, nist:detection, nist:containment]
 
+# Each objective names the plan concepts that it tests (plan).
 objectives:
-  - Report a suspected incident through the correct channel.
-  - Assign a severity with the severity table of the plan.
-  - Decide on containment and on external reporting.
+  - text: Report a suspected incident through the correct channel.
+    plan: [reporting_procedure]
+  - text: Assign a severity with the severity table of the plan.
+    plan: [severity_table]
+  - text: Decide on containment and on external reporting.
+    plan: [containment, external_reporting]
 
 # Each fact is written one time only. Injects and artifacts use {{facts.name}}.
 facts:

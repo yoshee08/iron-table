@@ -9,6 +9,7 @@ use App\Models\Finding;
 use App\Models\ObjectiveRating;
 use App\Models\PlanSection;
 use App\Models\RubricMark;
+use App\Services\ScenarioChecker;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -17,7 +18,7 @@ use Illuminate\View\View;
 
 /**
  * The Review screen (spec sections 4.4 and 8.3, backlog B4, B5 and B11): rubric
- * scores, objective ratings, plan coverage, the parking lot, and findings with
+ * scores, objective ratings with their plan sections, plan coverage, the parking lot, and findings with
  * corrective actions.
  */
 class ReviewController
@@ -25,13 +26,15 @@ class ReviewController
     public function show(Exercise $exercise): View
     {
         $exercise->load(['marks', 'ratings', 'findings.retest']);
+        $coverage = self::coverage($exercise);
 
         return view('exercises.review', [
             'exercise' => $exercise,
             'marks' => $exercise->marks->keyBy(fn (RubricMark $mark) => $mark->inject_key.'#'.$mark->item),
             'ratings' => $exercise->ratings->keyBy('objective'),
             'scores' => $exercise->scores(),
-            'coverage' => self::coverage($exercise),
+            'coverage' => $coverage,
+            'objectiveSections' => self::objectiveSections($exercise, $coverage),
             'laterExercises' => Exercise::query()->where('id', '>', $exercise->id)->orderBy('id')->get(),
             'parking' => $exercise->logEntries()->where('type', 'parking')->get(),
         ]);
@@ -119,6 +122,26 @@ class ReviewController
         $finding->delete();
 
         return redirect()->to(route('exercises.review', $exercise).'#findings')->with('status', 'Finding deleted.');
+    }
+
+    /**
+     * The plan sections of each objective (backlog B4), and if a response cited each section.
+     *
+     * @param  array{used: list<PlanSection>, extra: list<PlanSection>}  $coverage  from coverage()
+     * @return array<int, list<array{section: PlanSection, cited: bool}>> objective number => sections
+     */
+    public static function objectiveSections(Exercise $exercise, array $coverage): array
+    {
+        $cited = collect([...$coverage['used'], ...$coverage['extra']])->pluck('id')->all();
+        $sections = PlanSection::query()->where('ir_plan_id', $exercise->ir_plan_id)->whereNotNull('concept')->orderBy('position')->get();
+
+        $result = [];
+        foreach ($exercise->scenario['objectives'] ?? [] as $n => $objective) {
+            $result[$n] = $sections->whereIn('concept', ScenarioChecker::objective($objective)['plan'])
+                ->map(fn (PlanSection $section) => ['section' => $section, 'cited' => in_array($section->id, $cited, true)])->values()->all();
+        }
+
+        return $result;
     }
 
     /**

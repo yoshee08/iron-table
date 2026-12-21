@@ -3,6 +3,7 @@
 @use('App\Models\Finding')
 @use('App\Models\ObjectiveRating')
 @use('App\Models\RubricMark')
+@use('App\Services\ScenarioChecker')
 <x-layouts.app :title="'Review: '.$exercise->title">
     <p class="mb-4 flex flex-wrap items-center gap-3 text-sm">
         @include('exercises._status', ['status' => $exercise->status])
@@ -34,7 +35,14 @@
                 @php($rating = $ratings->get($n))
                 <form method="POST" action="{{ route('exercises.review.rate', [$exercise, $n]) }}" class="mb-3 rounded border border-zinc-200 bg-white p-3 text-sm dark:border-zinc-800 dark:bg-zinc-900">
                     @csrf
-                    <p class="mb-2 font-medium">{{ $n + 1 }}. {{ $objective }}</p>
+                    <p class="mb-2 font-medium">{{ $n + 1 }}. {{ ScenarioChecker::objective($objective)['text'] }}</p>
+                    @if ($objectiveSections[$n] !== [])
+                        <p class="mb-2 text-xs">Plan sections:
+                            @foreach ($objectiveSections[$n] as $link)
+                                {{ trim($link['section']->number.' '.$link['section']->title) }} <span class="{{ $link['cited'] ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400' }}">({{ $link['cited'] ? 'cited' : 'not cited' }})</span>@if (! $loop->last); @endif
+                            @endforeach
+                        </p>
+                    @endif
                     <div class="grid gap-2 sm:grid-cols-[16rem_1fr_auto] sm:items-end">
                         <div>
                             <label for="rating-{{ $n }}" class="mb-1 block text-xs">Rating</label>

@@ -65,7 +65,21 @@ class ScenarioChecker
         }
 
         $this->optionalText($data, 'briefing', 'The scenario');
-        $this->optionalTextList($data, 'objectives', 'The scenario');
+        if (isset($data['objectives'])) {
+            if (! is_array($data['objectives']) || ! array_is_list($data['objectives'])) {
+                $this->fail('objectives must be a list.');
+            }
+            foreach ($data['objectives'] as $n => $objective) {
+                if (is_array($objective)) {
+                    if (! is_scalar($objective['text'] ?? null) || array_diff(array_keys($objective), ['text', 'plan']) !== []) {
+                        $this->fail('Objective '.($n + 1).' must be text, or a block with text and plan (a list of plan concepts).');
+                    }
+                    $this->optionalTextList($objective, 'plan', 'Objective '.($n + 1));
+                } elseif (! is_scalar($objective)) {
+                    $this->fail('Objective '.($n + 1).' must be text.');
+                }
+            }
+        }
 
         if (isset($data['facts'])) {
             if (! is_array($data['facts']) || array_is_list($data['facts'])
@@ -180,7 +194,7 @@ class ScenarioChecker
         }
 
         $this->checkOrderAndTimes($scenario['injects']);
-        $this->checkConcepts($scenario['injects'], $concepts);
+        $this->checkConcepts($scenario, $concepts);
         $this->checkFixedValues($scenario['injects'], array_merge(array_values($facts), array_values($org)));
 
         $ids = array_column($scenario['injects'], 'id');
@@ -207,6 +221,19 @@ class ScenarioChecker
     public static function dump(array $data): string
     {
         return Yaml::dump($data, 10, 2, Yaml::DUMP_MULTI_LINE_LITERAL_BLOCK);
+    }
+
+    /**
+     * An objective as text and the plan concepts that it tests (backlog B4). An objective
+     * is text, or a block with text and plan.
+     *
+     * @return array{text: string, plan: list<string>}
+     */
+    public static function objective(mixed $objective): array
+    {
+        return is_array($objective)
+            ? ['text' => (string) $objective['text'], 'plan' => array_map('strval', $objective['plan'] ?? [])]
+            : ['text' => (string) $objective, 'plan' => []];
     }
 
     /**
@@ -280,15 +307,22 @@ class ScenarioChecker
     }
 
     /**
-     * @param  list<array<string, mixed>>  $injects
+     * The plan concepts of the injects and the objectives must be in the IR plan.
+     *
+     * @param  array<string, mixed>  $scenario
      * @param  list<string>|null  $concepts
      */
-    private function checkConcepts(array $injects, ?array $concepts): void
+    private function checkConcepts(array $scenario, ?array $concepts): void
     {
         $expected = [];
-        foreach ($injects as $inject) {
+        foreach ($scenario['injects'] as $inject) {
             foreach ($inject['expected_plan'] ?? [] as $concept) {
-                $expected[(string) $concept][] = $inject['id'];
+                $expected[(string) $concept]['inject '.$inject['id']] = true;
+            }
+        }
+        foreach ($scenario['objectives'] ?? [] as $n => $objective) {
+            foreach (self::objective($objective)['plan'] as $concept) {
+                $expected[$concept]['objective '.($n + 1)] = true;
             }
         }
 
@@ -297,9 +331,9 @@ class ScenarioChecker
 
             return;
         }
-        foreach ($expected as $concept => $injectIds) {
+        foreach ($expected as $concept => $places) {
             if (! in_array($concept, $concepts ?? [], true)) {
-                $this->errors[] = "No section of the IR plan has the plan concept $concept (used in inject ".implode(', ', array_unique($injectIds)).'). Open the IR plan, select "Correct this section" on the right section and type '.$concept.' in "Plan concept".';
+                $this->errors[] = "No section of the IR plan has the plan concept $concept (used in ".implode(', ', array_keys($places)).'). Open the IR plan, select "Correct this section" on the right section and type '.$concept.' in "Plan concept".';
             }
         }
     }

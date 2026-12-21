@@ -28,6 +28,7 @@ class AarBuilder
         $exercise->load(['marks', 'ratings', 'findings', 'participants.user', 'plan']);
         $scores = $exercise->scores();
         $coverage = ReviewController::coverage($exercise);
+        $objectiveSections = ReviewController::objectiveSections($exercise, $coverage);
         $text = $report->content;
         $sections = fn (array $list) => array_map(fn (PlanSection $section) => trim($section->number.' '.$section->title), $list);
         $rubric = $exercise->scenario['rubric'] ?? [];
@@ -58,7 +59,8 @@ class AarBuilder
                 'reason' => $mark->reason,
             ])->values()->all(),
             'objectives' => collect($exercise->scenario['objectives'] ?? [])->map(fn ($objective, $n) => [
-                'objective' => $objective,
+                'objective' => ScenarioChecker::objective($objective)['text'],
+                'sections' => array_map(fn (array $link) => trim($link['section']->number.' '.$link['section']->title).($link['cited'] ? ' (cited)' : ' (not cited)'), $objectiveSections[$n] ?? []),
                 'rating' => ObjectiveRating::RATINGS[$exercise->ratings->firstWhere('objective', $n)?->rating] ?? 'Not rated',
                 'justification' => $exercise->ratings->firstWhere('objective', $n)?->justification ?? '',
             ])->all(),

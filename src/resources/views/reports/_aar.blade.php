@@ -40,9 +40,9 @@
 @endif
 @if ($aar['objectives'])
     <table>
-        <tr><th>Objective</th><th>Rating (HSEEP)</th><th>Justification</th></tr>
+        <tr><th>Objective</th><th>Plan sections</th><th>Rating (HSEEP)</th><th>Justification</th></tr>
         @foreach ($aar['objectives'] as $objective)
-            <tr><td>{{ $objective['objective'] }}</td><td>{{ $objective['rating'] }}</td><td>{{ $objective['justification'] }}</td></tr>
+            <tr><td>{{ $objective['objective'] }}</td><td>{{ implode('; ', $objective['sections'] ?? []) ?: 'None' }}</td><td>{{ $objective['rating'] }}</td><td>{{ $objective['justification'] }}</td></tr>
         @endforeach
     </table>
 @endif
