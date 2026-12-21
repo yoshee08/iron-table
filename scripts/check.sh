@@ -62,7 +62,7 @@ done
 key="$(env_value REVERB_APP_KEY)"
 code="$(get -o /dev/null -w '%{http_code}' --http1.1 --max-time 5 \
     -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
-    -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: SXJvblRhYmxlQ2hlY2sh' \
+    -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: SXJvblRhYmxlQ2hlY2shIQ==' \
     "$url/app/$key?protocol=7&client=js&version=8.4.0" 2>/dev/null)"
 # A working upgrade stays open until --max-time, so only the status counts.
 [ "$code" = "101" ] && ok "Live updates (WebSocket on /app/*)" || fail "Live updates: WebSocket answers '$code', not 101"
