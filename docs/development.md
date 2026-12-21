@@ -148,6 +148,8 @@ To use the local AI (nothing leaves the server):
 
 To use Claude or DeepSeek, set `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY` and `AI_MODEL` in `.env` (examples are in `.env.example`). Then run `docker compose up -d`. The scenario text goes to that company.
 
+To test the AI settings, run `docker compose exec app php artisan iron-table:ai-check`. It writes one small test draft with all AI steps and shows the time of each step. If an image provider is set, it also makes one picture. It saves nothing. A picture from openference.com costs money. The workflow **AI** (`.github/workflows/ai.yml`) runs this check weekly with the local model.
+
 Do not use DeepSeek if your organization handles Controlled Unclassified Information (CUI) or export-controlled data. DeepSeek processes data in China.
 
 ### AI pictures (optional)
