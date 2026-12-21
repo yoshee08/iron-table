@@ -6,7 +6,7 @@
 #   /app/*   WebSocket traffic for live updates, forwarded to the "reverb" service
 #   other    the Laravel application (PHP)
 #
-# TLS is not set here. Put a reverse proxy in front for HTTPS.
+# HTTP only. The "https" service in compose.yaml, or your own reverse proxy, gives HTTPS.
 
 {
 	admin off
