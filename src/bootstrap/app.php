@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // YAML text is stored exactly as typed (scenario export without data loss).
         $middleware->trimStrings(except: ['source', 'profile']);
 
+        // A new password ends the other sessions of the user.
+        $middleware->authenticateSessions();
+
         // Spec SEC-06: the audit log records changes and downloads.
         // Spec SEC-05: a guest sees only the live screen of its own exercise.
         $middleware->web(append: [LimitGuests::class, RecordAudit::class]);

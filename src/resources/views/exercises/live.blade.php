@@ -6,7 +6,7 @@
             @include('exercises._status', ['status' => $exercise->status])
             @include('exercises._clock')
             <span class="whitespace-nowrap">Your role: <strong>{{ $participant?->plan_role ?? $participant?->role->label() ?? 'Moderator' }}</strong></span>
-            @if ($exercise->ir_plan_id)
+            @if ($exercise->ir_plan_id && ! auth()->user()->isGuest())
                 <a href="{{ route('plans.show', $exercise->ir_plan_id) }}" target="_blank" class="underline underline-offset-4">Open the IR plan</a>
             @endif
         </div>

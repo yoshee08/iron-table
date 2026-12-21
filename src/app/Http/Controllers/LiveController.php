@@ -72,11 +72,18 @@ class LiveController
     }
 
     /**
-     * A picture of the exercise (a copy made when the exercise was prepared).
+     * A picture of the exercise (a copy made when the exercise was prepared). A participant
+     * gets only the pictures of the injects that the participant can see.
      */
     public function image(Request $request, Exercise $exercise, string $name): StreamedResponse
     {
-        abort_unless($exercise->roleOf($request->user()) !== null || Gate::allows('moderate'), 403);
+        $moderator = Gate::allows('moderate');
+        $participant = $exercise->participants->firstWhere('user_id', $request->user()->id);
+        abort_unless($participant !== null || $moderator, 403);
+        abort_unless($moderator || $exercise->releases()->get()->contains(
+            fn (InjectRelease $release) => $release->isVisibleTo($participant, false) && in_array($name, array_column($release->artifacts, 'image'), true)
+        ), 404);
+
         $path = ExerciseController::folder($exercise).'/'.$name;
         abort_unless(preg_match(ScenarioChecker::IMAGE_NAME, $name) && Storage::exists($path), 404);
 

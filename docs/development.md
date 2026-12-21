@@ -169,6 +169,7 @@ A scenario with pictures downloads as a ZIP file: `scenario.yaml` and the folder
 - The containers run as a non-root user (UID 10001) with `no-new-privileges`.
 - `APP_DEBUG` is `false`. Do not set it to `true` on a server that other people can reach.
 - The containers send no telemetry.
+- A new password ends all other sessions of the user. The link in a password reset email uses `APP_URL`, so set `APP_URL` to the address that people use.
 - The web server sends security headers: a Content Security Policy (scripts, styles and data from this server only, no frames), `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy`. CI checks them.
 
 ### HTTPS

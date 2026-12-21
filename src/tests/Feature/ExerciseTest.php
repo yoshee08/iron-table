@@ -177,6 +177,9 @@ class ExerciseTest extends TestCase
         $exercise = $this->exercise();
         Storage::assertExists("exercise-images/{$exercise->id}/$name");
         $this->control($exercise, 'session/start');
+        // Before the release, only the moderator can see the picture.
+        $this->actingAs($this->player)->get("/exercises/{$exercise->id}/images/$name")->assertNotFound();
+        $this->actingAs($this->moderator)->get("/exercises/{$exercise->id}/images/$name")->assertOk();
         $this->control($exercise, 'release', ['inject' => 'inj-1']);
 
         $this->actingAs($this->player)->get("/exercises/{$exercise->id}/live")->assertOk()->assertSee("/exercises/{$exercise->id}/images/$name");
