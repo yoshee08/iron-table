@@ -24,6 +24,7 @@
                 <a href="{{ route('plans.index') }}" class="text-sm underline-offset-4 hover:underline">IR plan</a>
                 @can('moderate')
                     <a href="{{ route('scenarios.index') }}" class="text-sm underline-offset-4 hover:underline">Scenarios</a>
+                    <a href="{{ route('actions.index') }}" class="text-sm underline-offset-4 hover:underline">Actions</a>
                 @endcan
                 @can('admin')
                     <a href="{{ route('admin.users.index') }}" class="text-sm underline-offset-4 hover:underline">Users</a>

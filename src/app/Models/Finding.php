@@ -5,6 +5,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * A strength, a weakness or a plan gap, with an optional corrective action (backlog B5).
@@ -18,8 +19,19 @@ class Finding extends Model
         return ['due_date' => 'date'];
     }
 
+    /**
+     * @return BelongsTo<Exercise, $this>
+     */
+    public function exercise(): BelongsTo
+    {
+        return $this->belongsTo(Exercise::class);
+    }
+
+    /**
+     * An open action is overdue from the day after its due date.
+     */
     public function isOverdue(): bool
     {
-        return $this->status === 'open' && $this->due_date?->isPast() === true;
+        return $this->status === 'open' && $this->due_date?->lt(today()) === true;
     }
 }

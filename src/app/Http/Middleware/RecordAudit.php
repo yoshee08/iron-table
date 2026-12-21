@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Records each change that a logged-in user makes, and each download of a plan,
- * a scenario, a report or an evidence package (spec SEC-06). The event has the
+ * a scenario, a report, an evidence package or the POA&M (spec SEC-06). The event has the
  * route name, the route parameters and the HTTP status, never the form input.
  * Logins, failed logins and password resets come from the auth events.
  */
@@ -23,6 +23,7 @@ class RecordAudit
         'scenarios.download',
         'exercises.report.pdf',
         'exercises.report.export',
+        'actions.export',
     ];
 
     public function __construct(private AuditLog $audit) {}

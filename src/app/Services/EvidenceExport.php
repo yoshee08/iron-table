@@ -100,18 +100,15 @@ class EvidenceExport
     private function csv(string $type, array $entries): string
     {
         $fields = array_keys(LogEntry::TYPES[$type]['fields']);
-        $out = fopen('php://temp', 'r+');
-        fputcsv($out, ['real_time', 'simulated_day', 'simulated_time', 'recorded_by', ...$fields], escape: '');
+        $rows = [];
         foreach ($entries as $entry) {
             $row = [$entry->created_at->toIso8601String(), $entry->sim_day, $entry->sim_time, $entry->recorder?->name ?? ''];
             foreach ($fields as $field) {
                 $row[] = $entry->fields[$field] ?? '';
             }
-            // A cell that starts with = + - @ could run as a formula in a spreadsheet.
-            fputcsv($out, array_map(fn ($cell) => preg_match('/^[=+\-@\t\r]/', (string) $cell) ? "'".$cell : $cell, $row), escape: '');
+            $rows[] = $row;
         }
-        rewind($out);
 
-        return (string) stream_get_contents($out);
+        return Csv::write(['real_time', 'simulated_day', 'simulated_time', 'recorded_by', ...$fields], $rows);
     }
 }
