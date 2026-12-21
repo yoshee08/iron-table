@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Services\Ai\ImageProvider;
 use App\Services\Ai\Provider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Tests\FakeAi;
 use Tests\FakeImages;
 use Tests\TestCase;
@@ -36,13 +37,12 @@ class CheckAiTest extends TestCase
         $this->app->instance(ImageProvider::class, $images);
         config(['iron-table.ai.enabled' => true, 'iron-table.images.provider' => 'local']);
 
-        $this->artisan('iron-table:ai-check')
-            ->expectsOutputToContain('Outline and facts')
-            ->expectsOutputToContain('Check: There is no IR plan.')
-            ->expectsOutputToContain('Corrections needed: 1.')
-            ->expectsOutputToContain('Picture: image/png')
-            ->expectsOutputToContain('OK: the AI settings work.')
-            ->assertSuccessful();
+        $this->assertSame(0, Artisan::call('iron-table:ai-check'));
+        $output = Artisan::output();
+        // Without an IR plan, the plan concepts of the draft cannot be checked.
+        foreach (['Outline and facts', 'Check: There is no IR plan.', 'Corrections needed: 1.', 'Picture: image/png', 'OK: the AI settings work.'] as $line) {
+            $this->assertStringContainsString($line, $output);
+        }
 
         $this->assertCount(7, $ai->requests);
         $this->assertSame(['A laptop screen in a dark office, seen from a distance.'], $images->prompts);
