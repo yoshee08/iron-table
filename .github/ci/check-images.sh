@@ -37,7 +37,7 @@ if [ "$only" = all ] || [ "$only" = start ]; then
 stage "3/4 Download the models and start the server"
 docker compose --profile images up -d images
 for _ in $(seq 1 60); do
-    if docker run --rm --network iron-table_default curlimages/curl:8.22.0 -fs http://images:1234/v1/models >/dev/null; then
+    if docker run --rm --network iron-table_default curlimages/curl:8.24.0 -fs http://images:1234/v1/models >/dev/null; then
         break
     fi
     sleep 10
@@ -48,7 +48,7 @@ fi
 if [ "$only" = all ] || [ "$only" = picture ]; then
 stage "4/4 Make one picture (this takes minutes on a CPU)"
 start=$(date +%s)
-docker run --rm --network iron-table_default curlimages/curl:8.22.0 -fsS --max-time 1800 \
+docker run --rm --network iron-table_default curlimages/curl:8.24.0 -fsS --max-time 1800 \
     -H 'Content-Type: application/json' \
     -d '{"prompt":"An office door propped open with a chair at night, photo <sd_cpp_extra_args>{\"sample_params\":{\"sample_steps\":4,\"guidance\":{\"txt_cfg\":1.0}}}</sd_cpp_extra_args>","n":1,"size":"512x512","output_format":"png"}' \
     http://images:1234/v1/images/generations > /tmp/picture.json
