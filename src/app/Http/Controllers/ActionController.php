@@ -34,8 +34,9 @@ class ActionController
             $finding->isOverdue() ? 'Overdue' : ucfirst($finding->status),
             $finding->exercise->title,
             $finding->documents,
+            $finding->retest?->label(),
         ]);
-        $csv = Csv::write(['id', 'weakness', 'control', 'corrective_action', 'owner', 'identified_on', 'due_date', 'status', 'source_exercise', 'documents_to_update'], $rows);
+        $csv = Csv::write(['id', 'weakness', 'control', 'corrective_action', 'owner', 'identified_on', 'due_date', 'status', 'source_exercise', 'documents_to_update', 'retested_in'], $rows);
 
         return response($csv, 200, [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -50,6 +51,6 @@ class ActionController
      */
     private function actions(): Builder
     {
-        return Finding::query()->with('exercise')->whereNotNull('action')->orderBy('due_date')->orderBy('id');
+        return Finding::query()->with(['exercise', 'retest'])->whereNotNull('action')->orderBy('due_date')->orderBy('id');
     }
 }

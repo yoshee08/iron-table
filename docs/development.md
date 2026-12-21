@@ -119,8 +119,8 @@ Open **Exercises** > **Review** (moderators only).
 - **Objectives**: give each objective an HSEEP rating. A rating needs a justification.
 - **Plan coverage**: the plan sections that were expected and cited (used), expected and not cited (missed), cited and not expected (extra), and the responses without plan coverage.
 - **Parking lot**: the topics from the session.
-- **Findings**: record strengths, weaknesses and plan gaps. A corrective action needs an owner and a due date. An action is overdue from the day after its due date. Overdue actions are marked.
-- **Actions** (in the main menu): see the open corrective actions of all exercises. Select **Download the POA&M (CSV)** to get the open and the completed actions as rows for your plan of action and milestones. The file has one row for each action: ID, weakness, control, corrective action, owner, date found, due date, status, exercise and documents to update.
+- **Findings**: record strengths, weaknesses and plan gaps. A corrective action needs an owner and a due date. An action is overdue from the day after its due date. Overdue actions are marked. After a later exercise tests the action again, select that exercise in **Re-tested in** and select **Save**.
+- **Actions** (in the main menu): see the open corrective actions of all exercises. Select **Download the POA&M (CSV)** to get the open and the completed actions as rows for your plan of action and milestones. The file has one row for each action: ID, weakness, control, corrective action, owner, date found, due date, status, exercise, documents to update and the exercise that tested the action again.
 
 ### After-action report and evidence
 

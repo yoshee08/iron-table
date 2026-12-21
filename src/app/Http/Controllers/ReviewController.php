@@ -24,7 +24,7 @@ class ReviewController
 {
     public function show(Exercise $exercise): View
     {
-        $exercise->load(['marks', 'ratings', 'findings']);
+        $exercise->load(['marks', 'ratings', 'findings.retest']);
 
         return view('exercises.review', [
             'exercise' => $exercise,
@@ -32,6 +32,7 @@ class ReviewController
             'ratings' => $exercise->ratings->keyBy('objective'),
             'scores' => $exercise->scores(),
             'coverage' => self::coverage($exercise),
+            'laterExercises' => Exercise::query()->where('id', '>', $exercise->id)->orderBy('id')->get(),
             'parking' => $exercise->logEntries()->where('type', 'parking')->get(),
         ]);
     }
@@ -105,7 +106,10 @@ class ReviewController
 
     public function updateFinding(Request $request, Exercise $exercise, Finding $finding): RedirectResponse
     {
-        $finding->forceFill($request->validate(['status' => ['required', Rule::in(['open', 'done'])]]))->save();
+        $finding->forceFill($request->validate([
+            'status' => ['sometimes', 'required', Rule::in(['open', 'done'])],
+            'retest_exercise_id' => ['sometimes', 'nullable', 'integer', Rule::exists('exercises', 'id')->where(fn ($query) => $query->where('id', '>', $exercise->id))],
+        ]))->save();
 
         return redirect()->to(route('exercises.review', $exercise).'#findings')->with('status', 'Finding updated.');
     }
