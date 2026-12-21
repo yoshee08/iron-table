@@ -40,12 +40,11 @@ class CheckAiTest extends TestCase
         $this->assertSame(0, Artisan::call('iron-table:ai-check'));
         $output = Artisan::output();
         // Without an IR plan, the plan concepts cannot be checked. The picture is made, not saved.
-        $this->assertSame([
+        $checks = [
             'Check: There is no IR plan. Upload the plan, then set the plan concepts on its sections.',
             'Check: Inject inj-1, artifact 2 is a picture without an image. Generate the picture or upload one.',
-        ],
-            array_values(preg_grep('/^Check: /', explode("\n", $output))),
-        );
+        ];
+        $this->assertSame($checks, array_values(preg_grep('/^Check: /', explode("\n", $output))));
         foreach (['Outline and facts', 'Corrections needed: 2.', 'Picture: image/png', 'OK: the AI settings work.'] as $line) {
             $this->assertStringContainsString($line, $output);
         }
