@@ -58,7 +58,7 @@ class CheckAi extends Command
         foreach ($errors as $error) {
             $this->warn('Check: '.$error);
         }
-        $this->line('Scenario check: '.count($errors).' corrections needed.');
+        $this->line('Corrections needed: '.count($errors).'.');
 
         if (config('iron-table.images.provider') !== '') {
             $images = app(ImageProvider::class);

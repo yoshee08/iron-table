@@ -38,7 +38,8 @@ class CheckAiTest extends TestCase
 
         $this->artisan('iron-table:ai-check')
             ->expectsOutputToContain('Outline and facts')
-            ->expectsOutputToContain('Scenario check: 0 corrections needed.')
+            ->expectsOutputToContain('Check: There is no IR plan.')
+            ->expectsOutputToContain('Corrections needed: 1.')
             ->expectsOutputToContain('Picture: image/png')
             ->expectsOutputToContain('OK: the AI settings work.')
             ->assertSuccessful();
