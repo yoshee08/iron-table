@@ -167,6 +167,7 @@ A scenario with pictures downloads as a ZIP file: `scenario.yaml` and the folder
 
 - The ports listen on `127.0.0.1` only. Set `APP_BIND` to change this.
 - The containers run as a non-root user (UID 10001) with `no-new-privileges`.
+- The file system of the application containers is read-only. They can write only to the volume `storage` and to folders in memory (`/tmp` and the caches).
 - `APP_DEBUG` is `false`. Do not set it to `true` on a server that other people can reach.
 - The containers send no telemetry.
 - The web server sends security headers: a Content Security Policy (scripts, styles and data from this server only, no frames), `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy`. CI checks them.

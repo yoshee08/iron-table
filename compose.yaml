@@ -22,6 +22,13 @@ x-app-image: &app-image
   restart: unless-stopped
   volumes:
     - storage:/app/storage
+  # The image is read-only (spec SEC-10). These folders are in memory and are empty at each start.
+  read_only: true
+  tmpfs:
+    - /tmp
+    - /app/bootstrap/cache:uid=10001,gid=10001,mode=0755
+    - /data/caddy:uid=10001,gid=10001,mode=0700
+    - /config/caddy:uid=10001,gid=10001,mode=0700
   security_opt:
     - no-new-privileges:true
 
@@ -98,6 +105,9 @@ services:
       - "443:443"
     volumes:
       - certificates:/data/caddy
+    read_only: true
+    tmpfs:
+      - /config/caddy:uid=10001,gid=10001,mode=0700
     depends_on:
       app:
         condition: service_healthy
