@@ -13,7 +13,7 @@
 # ---------------------------------------------------------------------------
 # PHP dependencies, production (no dev packages)
 # ---------------------------------------------------------------------------
-FROM composer:2.11.1 AS vendor
+FROM composer:2.11.2 AS vendor
 WORKDIR /app
 COPY src/composer.json src/composer.lock ./
 # The composer image does not have the runtime PHP extensions (pdo_pgsql,
@@ -35,7 +35,7 @@ RUN composer dump-autoload \
 # ---------------------------------------------------------------------------
 # PHP dependencies, with dev packages (test target only)
 # ---------------------------------------------------------------------------
-FROM composer:2.11.1 AS vendor-dev
+FROM composer:2.11.2 AS vendor-dev
 WORKDIR /app
 COPY src/composer.json src/composer.lock ./
 RUN composer install \
@@ -50,7 +50,7 @@ RUN composer dump-autoload --no-scripts --optimize
 # ---------------------------------------------------------------------------
 # Front-end assets (Vite build)
 # ---------------------------------------------------------------------------
-FROM node:26.13-alpine AS assets
+FROM node:26.15-alpine AS assets
 WORKDIR /app
 COPY src/package.json src/package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -60,7 +60,7 @@ RUN npm run build
 # ---------------------------------------------------------------------------
 # Base: FrankenPHP, PHP extensions and settings (shared by test and runtime)
 # ---------------------------------------------------------------------------
-FROM dunglas/frankenphp:1.13.6-php8.4-bookworm AS base
+FROM dunglas/frankenphp:1.14.2-php8.4-bookworm AS base
 
 # Debian security updates (CI fails on fixable critical findings) and curl for
 # health checks. The base image tag pins the Debian release.
