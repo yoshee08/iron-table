@@ -24,10 +24,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
 
-// Guests join an exercise with its session code (spec SEC-05).
+// Guests join an exercise with its session code (spec SEC-05). The limit is for each IP address:
+// all guests in one room can have the same address.
 Route::middleware('guest')->group(function () {
     Route::get('/join', [JoinController::class, 'show'])->name('join');
-    Route::post('/join', [JoinController::class, 'store'])->middleware('throttle:10,1')->name('join.store');
+    Route::post('/join', [JoinController::class, 'store'])->middleware('throttle:30,1')->name('join.store');
 });
 
 Route::middleware('auth')->group(function () {
