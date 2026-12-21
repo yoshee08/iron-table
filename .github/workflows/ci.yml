@@ -40,7 +40,7 @@ jobs:
         run: |
           ./scripts/setup.sh
           docker compose config -q
-          docker compose --profile redis --profile ai --profile images config -q
+          docker compose --profile https --profile redis --profile ai --profile images config -q
 
   windows-setup:
     # scripts/setup.ps1 on real Windows with Windows PowerShell 5.1 (what users have).
@@ -83,7 +83,7 @@ jobs:
     timeout-minutes: 30
     services:
       postgres:
-        image: pgvector/pgvector:0.8.7-pg18
+        image: pgvector/pgvector:1.0.0-pg18-bookworm
         env:
           POSTGRES_DB: testing
           POSTGRES_USER: testing
@@ -163,6 +163,9 @@ jobs:
       - name: Check the running stack (health, live updates, first administrator)
         run: ./.github/ci/check-stack.sh
 
+      - name: Check HTTPS (certificate, redirect, live updates, secure cookie)
+        run: ./.github/ci/check-https.sh
+
       - name: Backup and restore round trip
         run: ./.github/ci/backup-roundtrip.sh
 
@@ -171,8 +174,8 @@ jobs:
 
       - name: Show logs after a failure
         if: failure()
-        run: docker compose logs --no-color
+        run: docker compose --profile https logs --no-color
 
       - name: Stop and remove test data
         if: always()
-        run: docker compose down -v
+        run: docker compose --profile https down -v

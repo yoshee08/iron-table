@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# IRon Table - one image, three roles (app, reverb, worker).
+# IRon Table - one image, four roles (app, reverb, worker, scheduler).
 # The role is the first argument to the entrypoint (see docker/entrypoint.sh).
 #
 # Targets:
@@ -117,7 +117,7 @@ RUN php artisan package:discover --ansi \
 
 USER app
 
-# 8080: a non-root user can bind it. TLS is at a reverse proxy.
+# 8080: HTTP. The "https" service in compose.yaml gives HTTPS.
 EXPOSE 8080
 
 # The base image's check needs the Caddy admin port, which is off. Each role
