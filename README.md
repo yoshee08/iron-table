@@ -21,7 +21,7 @@ The first start takes a few minutes. Later starts take seconds.
 
 `setup.sh` shows the first administrator email and password. Save them.
 
-**Windows:** run the commands in PowerShell, with `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` instead of `./scripts/setup.sh`.
+**Windows:** run the commands in Git Bash (it comes with [Git for Windows](https://git-scm.com/download/win)). In PowerShell, use `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` instead of `./scripts/setup.sh`. The other scripts (`backup.sh`, `restore.sh`, `check.sh`) need Git Bash.
 
 ## Stop
 
