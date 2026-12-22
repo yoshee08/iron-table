@@ -41,15 +41,19 @@ class PlanController
         ]);
 
         $file = $request->file('file');
+        // Text recognition of a scanned plan takes about 5 seconds for each page.
+        set_time_limit(0);
 
         try {
             $sections = $parser->parse($file->getRealPath(), $file->getClientOriginalExtension());
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            // The administrator finds the reason in the log (docker compose logs app).
+            report($e);
             $sections = [];
         }
 
         if ($sections === []) {
-            return back()->withErrors(['file' => 'IRon Table cannot read this file. Use a PDF with selectable text, a DOCX file or a Markdown file.']);
+            return back()->withErrors(['file' => 'IRon Table cannot read this file. Use a PDF (with text, or a scan of at most '.PlanParser::OCR_MAX_PAGES.' pages), a DOCX file or a Markdown file.']);
         }
 
         $path = $file->store('plans');
@@ -76,7 +80,8 @@ class PlanController
         });
 
         return redirect()->route('plans.show', $plan)
-            ->with('status', 'Version '.$plan->version.' imported with '.count($sections).' sections. Check the sections and correct them if necessary.');
+            ->with('status', 'Version '.$plan->version.' imported with '.count($sections).' sections. Check the sections and correct them if necessary.'
+                .($parser->ocr ? ' The PDF had no text, so IRon Table read the page pictures (OCR). Check the text with care.' : ''));
     }
 
     public function show(Request $request, IrPlan $plan): View

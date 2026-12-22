@@ -85,6 +85,12 @@ class PlanTest extends TestCase
         $this->assertSame(2, IrPlan::current()->version);
     }
 
+    public function test_a_scanned_plan_is_read_with_ocr(): void
+    {
+        $this->upload($this->moderator(), 'example-plan-scanned.pdf')
+            ->assertSessionHas('status', fn (string $status) => str_contains($status, 'imported with') && str_contains($status, '(OCR)'));
+    }
+
     public function test_an_unreadable_file_is_refused(): void
     {
         $moderator = $this->moderator();

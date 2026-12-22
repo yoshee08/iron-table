@@ -62,15 +62,16 @@ RUN npm run build
 # ---------------------------------------------------------------------------
 FROM dunglas/frankenphp:1.14.2-php8.4-bookworm AS base
 
-# Debian security updates (CI fails on fixable critical findings) and curl for
-# health checks. The base image tag pins the Debian release.
+# Debian security updates (CI fails on fixable critical findings), curl for
+# health checks, and poppler-utils and tesseract-ocr (English) to read scanned
+# IR plans. The base image tag pins the Debian release.
 # A new SECURITY_UPDATES value rebuilds this layer. CI sets the ISO week, so a
 # cached build still gets fresh security updates every week.
 ARG SECURITY_UPDATES=manual
 # hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
-    && apt-get install -y --no-install-recommends curl \
+    && apt-get install -y --no-install-recommends curl poppler-utils tesseract-ocr \
     && rm -rf /var/lib/apt/lists/* \
     && install-php-extensions pdo_pgsql intl zip opcache pcntl bcmath redis \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"

@@ -37,6 +37,24 @@ class PlanParserTest extends TestCase
         $this->assertSame(self::EXPECTED, $this->numbers('example-plan.pdf', 'pdf'));
     }
 
+    public function test_it_reads_a_scanned_pdf_plan_with_ocr(): void
+    {
+        $parser = new PlanParser;
+        $sections = $parser->parse(base_path('tests/Fixtures/plans/example-plan-scanned.pdf'), 'pdf');
+
+        $this->assertTrue($parser->ocr);
+        $this->assertSame(self::EXPECTED, array_values(array_filter(array_column($sections, 'number'))));
+        $this->assertSame('Low: 30 days. Medium: 14 days. High: 7 days.', collect($sections)->firstWhere('number', '4.1')['body']);
+    }
+
+    public function test_a_pdf_with_text_does_not_use_ocr(): void
+    {
+        $parser = new PlanParser;
+        $parser->parse(base_path('tests/Fixtures/plans/example-plan.pdf'), 'pdf');
+
+        $this->assertFalse($parser->ocr);
+    }
+
     public function test_titles_and_text_go_to_the_right_section(): void
     {
         $sections = (new PlanParser)->parse(base_path('tests/Fixtures/plans/example-plan.md'), 'md');
