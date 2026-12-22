@@ -78,10 +78,11 @@ The `.sh` scripts run on Linux, macOS and, on Windows, in Git Bash (from Git for
 
 ### IR plan
 
-- Moderators and administrators upload the IR plan in **IR plan** > **Upload a plan** (PDF with selectable text, DOCX or Markdown; 20 MB maximum).
+- Moderators and administrators upload the IR plan in **IR plan** > **Upload a plan** (PDF, DOCX or Markdown; 20 MB maximum).
 - IRon Table splits the plan into numbered sections. Check the sections and correct the ones that are wrong.
 - Every logged-in user can read and search the plan. Each upload is a new version.
-- A scanned PDF (images only, no text) cannot be read. Export the plan from the original document instead.
+- A scanned PDF (pictures of pages, no text) is read with text recognition (Tesseract OCR, English). This takes about 5 seconds for each page, with a maximum of 100 pages. OCR makes mistakes, so check the text with care. If you have the original document, export it as PDF or DOCX instead.
+- If IRon Table cannot read a file, the reason is in the log: `docker compose logs app`.
 
 ### Scenarios
 

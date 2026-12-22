@@ -4,8 +4,10 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Process;
 use InvalidArgumentException;
 use Smalot\PdfParser\Parser;
+use Throwable;
 use ZipArchive;
 
 /**
@@ -14,6 +16,12 @@ use ZipArchive;
  */
 class PlanParser
 {
+    /** A scanned plan with more pages takes too long to read (about 5 seconds for each page). */
+    public const OCR_MAX_PAGES = 100;
+
+    /** True when the last PDF had no text and was read with text recognition (OCR). */
+    public bool $ocr = false;
+
     /**
      * @return list<array{number: ?string, title: string, body: string}>
      */
@@ -27,7 +35,7 @@ class PlanParser
         $text = match (strtolower($extension)) {
             'md' => (string) file_get_contents($path),
             'docx' => $this->docxText($path),
-            'pdf' => (new Parser)->parseFile($path)->getText(),
+            'pdf' => $this->pdfText($path),
             default => throw new InvalidArgumentException('Unsupported file type: '.$extension),
         };
 
@@ -96,7 +104,8 @@ class PlanParser
             }
 
             // A table of contents line ends with dot leaders and a page number.
-            if (preg_match('/\.{3,}\s*\d+$/', $title) === 1) {
+            // OCR can read the dots as other letters, for example "eeeeeeee".
+            if (preg_match('/(\.{3,}|(\S)\2{5,}).*\s\d+$|\.{3,}\s*\d+$/', $title) === 1) {
                 continue;
             }
 
@@ -208,6 +217,56 @@ class PlanParser
         }
 
         return false;
+    }
+
+    /**
+     * The text of a PDF. A scanned plan has pictures of pages and (almost) no text,
+     * so then the pages are read with text recognition (Tesseract OCR).
+     */
+    private function pdfText(string $path): string
+    {
+        $this->ocr = false;
+        try {
+            $pdf = (new Parser)->parseFile($path);
+            $text = $pdf->getText();
+            $pages = max(1, count($pdf->getPages()));
+        } catch (Throwable) {
+            $text = '';
+            $pages = 1;
+        }
+
+        // A page of a plan has hundreds of letters. Less than 100 on each page: a scan.
+        if (mb_strlen((string) preg_replace('/\s+/u', '', $text)) >= 100 * $pages) {
+            return $text;
+        }
+
+        return $this->ocrText($path);
+    }
+
+    private function ocrText(string $path): string
+    {
+        preg_match('/^Pages:\s+(\d+)/m', Process::timeout(30)->run(['pdfinfo', $path])->throw()->output(), $match);
+        $pages = (int) ($match[1] ?? 0);
+        if ($pages < 1 || $pages > self::OCR_MAX_PAGES) {
+            throw new InvalidArgumentException('A scanned plan can have 1 to '.self::OCR_MAX_PAGES." pages, not $pages.");
+        }
+
+        $image = tempnam(sys_get_temp_dir(), 'plan-page');
+        $text = '';
+        try {
+            // One page at a time, so that only one page picture is in memory and on disk.
+            for ($page = 1; $page <= $pages; $page++) {
+                Process::timeout(60)->run(['pdftoppm', '-f', (string) $page, '-l', (string) $page, '-r', '300', '-gray', '-png', '-singlefile', $path, $image])->throw();
+                // Tesseract ends each page with a form feed.
+                $text .= str_replace("\f", "\n", Process::timeout(120)->run(['tesseract', $image.'.png', 'stdout'])->throw()->output());
+            }
+        } finally {
+            @unlink($image);
+            @unlink($image.'.png');
+        }
+        $this->ocr = true;
+
+        return $text;
     }
 
     private function docxText(string $path): string
