@@ -23,6 +23,8 @@ This guide uses ASD-STE100 Simplified Technical English. It tells you how to bui
 | `scripts/setup.sh`, `scripts/setup.ps1` | Makes `.env` with random secrets (first start). `setup.ps1` is for Windows (PowerShell). |
 | `scripts/backup.sh`, `scripts/restore.sh` | Back up and restore the database and uploaded files |
 | `scripts/check.sh` | Checks a running installation through `APP_URL` (read-only) |
+
+The `.sh` scripts run on Linux, macOS and, on Windows, in Git Bash (from Git for Windows).
 | `.github/` | CI workflows, CI check scripts (`.github/ci/`), Dependabot, security policy |
 | `docs/` | Design specification and guides |
 

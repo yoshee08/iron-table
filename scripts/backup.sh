@@ -14,6 +14,9 @@
 # encrypted data in the backup cannot be read.
 
 set -euo pipefail
+# Git Bash on Windows changes arguments like /app/storage into Windows paths.
+# This stops it. Linux ignores the setting.
+export MSYS_NO_PATHCONV=1
 
 say()  { printf '%s\n' "$*"; }
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
