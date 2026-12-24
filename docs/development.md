@@ -142,6 +142,12 @@ Framework mappings are data files in `src/resources/mappings/`. Add a file to ma
 - The application works without AI. AI is off by default.
 - The AI never sees the IR plan or the values of the organization profile.
 
+Claude (Anthropic) is the default provider for text and pictures. To use it:
+
+1. Create an API key in the Claude Console (https://platform.claude.com). A claude.ai or Claude Code subscription login cannot be used: Anthropic does not allow other applications to use it. Claude Max, Ultra and Team plans include monthly API credits that you can claim on claude.ai for the Console.
+2. In `.env`, set `AI_ENABLED=true` and `AI_API_KEY=<your key>`. The default model is `claude-opus-5-6`. It needs 30-day data retention. If your organization has zero data retention, set `AI_MODEL=claude-opus-5-5`.
+3. Run `docker compose up -d`. The scenario text and the picture prompts go to Anthropic. The IR plan and the organization profile values do not.
+
 To use the local AI (nothing leaves the server):
 
 1. In `.env`, set `AI_ENABLED=true` and `AI_PROVIDER=ollama`.
@@ -149,7 +155,7 @@ To use the local AI (nothing leaves the server):
 3. Download the model one time: `docker compose exec ollama ollama pull qwen2.5:1.5b`.
 4. Open **Scenarios** > **Draft with AI**.
 
-To use Claude or DeepSeek, set `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY` and `AI_MODEL` in `.env` (examples are in `.env.example`). Then run `docker compose up -d`. The scenario text goes to that company.
+To use DeepSeek or another OpenAI-compatible service, set `AI_PROVIDER=openai_compatible`, `AI_BASE_URL`, `AI_API_KEY` and `AI_MODEL` in `.env` (examples are in `.env.example`). Then run `docker compose up -d`. The scenario text goes to that company.
 
 To test the AI settings, run `docker compose exec app php artisan iron-table:ai-check`. It writes one small test draft with all AI steps and shows the time of each step. If an image provider is set, it also makes one picture. It saves nothing. A picture from openference.com costs money. The workflow **AI** (`.github/workflows/ai.yml`) runs this check weekly with the local model.
 
@@ -159,6 +165,8 @@ Do not use DeepSeek if your organization handles Controlled Unclassified Informa
 
 Each picture artifact has an AI prompt, for example "an office door propped open with a chair at night". The image service makes the picture. The moderator chooses it, or uploads a picture instead.
 
+With the default `AI_IMAGE_PROVIDER=anthropic`, Claude draws each picture as an illustration (SVG), and the app turns it into a PNG file. It is not a photo. A drawing takes about 1 to 3 minutes. If `AI_ENABLED=true` and `AI_PROVIDER=anthropic`, the pictures use `AI_API_KEY` (or set `AI_IMAGE_API_KEY`). Without a key, pictures are off. Only the PNG file is kept, so no SVG code reaches a browser.
+
 To use the local image model (nothing leaves the server):
 
 1. In `.env`, set `AI_IMAGE_PROVIDER=local`.
@@ -167,7 +175,9 @@ To use the local image model (nothing leaves the server):
 
 To use openference.com, set `AI_IMAGE_PROVIDER=openference`, `AI_IMAGE_API_KEY` and `AI_IMAGE_MODEL` (an image model from openference.com/models). The picture prompt goes to openference.com. Its website does not say who runs the service or how long it keeps data.
 
-Claude and DeepSeek do not make pictures. When one of them is the text AI, **Add a picture prompt with AI** writes the prompt from the scenario facts.
+To use a service with the OpenAI images endpoint (for example OpenAI), set `AI_IMAGE_PROVIDER=openai_compatible`, `AI_IMAGE_API_KEY` and `AI_IMAGE_MODEL`. An empty `AI_IMAGE_BASE_URL` uses `https://api.openai.com/v1`. The picture prompt goes to that service.
+
+DeepSeek does not make pictures. The text AI writes the picture prompt from the scenario facts (**Add a picture prompt with AI**).
 
 A scenario with pictures downloads as a ZIP file: `scenario.yaml` and the folder `images/`. Import the ZIP file to restore it.
 
