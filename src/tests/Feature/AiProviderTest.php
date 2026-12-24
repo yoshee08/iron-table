@@ -29,6 +29,22 @@ class AiProviderTest extends TestCase
         }
     }
 
+    public function test_claude_is_the_default_and_gets_closed_schemas(): void
+    {
+        $this->assertSame('anthropic', config('iron-table.ai.provider'));
+        $this->assertInstanceOf(AnthropicProvider::class, app(Provider::class));
+
+        $schema = ['type' => 'object', 'properties' => [
+            'facts' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['text' => ['type' => 'string']], 'required' => ['text']]],
+        ], 'required' => ['facts']];
+        $closed = AnthropicProvider::closed($schema);
+
+        $this->assertFalse($closed['additionalProperties']);
+        $this->assertFalse($closed['properties']['facts']['items']['additionalProperties']);
+        $this->assertArrayNotHasKey('additionalProperties', $closed['properties']['facts']);
+        $this->assertSame(['text'], $closed['properties']['facts']['items']['required']);
+    }
+
     public function test_ollama_gets_the_schema_and_the_answer_is_checked(): void
     {
         Http::fake(['ollama:11434/api/chat' => Http::sequence()

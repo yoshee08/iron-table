@@ -109,7 +109,7 @@
                         <label for="file-{{ $inject['id'] }}" class="mb-1 block text-sm font-medium">Or upload a picture (PNG, JPEG or WebP, 5 MB maximum)</label>
                         <input id="file-{{ $inject['id'] }}" name="file" type="file" accept=".png,.jpg,.jpeg,.webp" class="mb-3 block text-sm">
                         <p class="mb-3 text-xs text-zinc-600 dark:text-zinc-400">
-                            @can('use-images') With a prompt and no upload, the image service makes the picture. A local picture takes about 5 to 10 minutes. @else The image service is off (AI_IMAGE_PROVIDER), so upload a picture or keep the prompt for later. @endcan
+                            @can('use-images') With a prompt and no upload, the image service makes the picture. A Claude drawing takes about 1 to 3 minutes, a local picture about 5 to 10 minutes. @else The image service is off (AI_IMAGE_PROVIDER, AI_IMAGE_API_KEY), so upload a picture or keep the prompt for later. @endcan
                         </p>
                         <x-button>Add the picture</x-button>
                     </form>

@@ -9,7 +9,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 [ -f .env ] || ./scripts/setup.sh
-sed -i -e 's|^AI_ENABLED=.*|AI_ENABLED=true|' -e 's|^COMPOSE_PROFILES=.*|COMPOSE_PROFILES=ai|' .env
+sed -i -e 's|^AI_ENABLED=.*|AI_ENABLED=true|' -e 's|^AI_PROVIDER=.*|AI_PROVIDER=ollama|' \
+    -e 's|^AI_IMAGE_PROVIDER=.*|AI_IMAGE_PROVIDER=|' -e 's|^COMPOSE_PROFILES=.*|COMPOSE_PROFILES=ai|' .env
 docker compose up -d --wait --wait-timeout 300
 
 model="$(grep '^AI_MODEL=' .env | cut -d= -f2-)"

@@ -60,7 +60,7 @@ class CheckAi extends Command
         }
         $this->line('Corrections needed: '.count($errors).'.');
 
-        if (config('iron-table.images.provider') !== '') {
+        if (ImageProvider::enabled()) {
             $images = app(ImageProvider::class);
             $this->line('Pictures: '.$images->notice());
             try {

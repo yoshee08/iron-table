@@ -28,12 +28,12 @@ return [
 
     /*
      * AI assistance (spec section 9). Off by default. The provider is
-     * ollama (local), anthropic (Claude) or openai_compatible (for example
-     * DeepSeek). An empty model uses the default model of the provider.
+     * anthropic (Claude, the default), ollama (local) or openai_compatible
+     * (for example DeepSeek). An empty model uses the default model of the provider.
      */
     'ai' => [
         'enabled' => (bool) env('AI_ENABLED', false),
-        'provider' => env('AI_PROVIDER', 'ollama'),
+        'provider' => env('AI_PROVIDER', 'anthropic'),
         'base_url' => (string) env('AI_BASE_URL', ''),
         'api_key' => (string) env('AI_API_KEY', ''),
         'model' => (string) env('AI_MODEL', ''),
@@ -42,13 +42,17 @@ return [
 
     /*
      * AI pictures for picture artifacts. Off when AI_IMAGE_PROVIDER is empty.
+     * anthropic (the default): Claude draws an illustration (SVG to PNG).
      * local: the "images" container (FLUX.2 klein on the CPU, compose profile
-     * "images"). openference: openference.com with the customer's key.
+     * "images"). openference: openference.com. openai_compatible: a service
+     * with the OpenAI images endpoint. Cloud providers need a key: with Claude
+     * for text and pictures and AI_ENABLED=true, an empty AI_IMAGE_API_KEY
+     * uses AI_API_KEY.
      */
     'images' => [
-        'provider' => (string) env('AI_IMAGE_PROVIDER', ''),
+        'provider' => (string) env('AI_IMAGE_PROVIDER', 'anthropic'),
         'base_url' => (string) env('AI_IMAGE_BASE_URL', ''),
-        'api_key' => (string) env('AI_IMAGE_API_KEY', ''),
+        'api_key' => (string) (env('AI_IMAGE_API_KEY') ?: (env('AI_ENABLED', false) && env('AI_IMAGE_PROVIDER', 'anthropic') === 'anthropic' && env('AI_PROVIDER', 'anthropic') === 'anthropic' ? env('AI_API_KEY', '') : '')),
         'model' => (string) env('AI_IMAGE_MODEL', ''),
         'timeout' => (int) env('AI_IMAGE_TIMEOUT', 1800),
     ],
