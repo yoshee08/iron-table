@@ -60,7 +60,7 @@ RUN npm run build
 # ---------------------------------------------------------------------------
 # Base: FrankenPHP, PHP extensions and settings (shared by test and runtime)
 # ---------------------------------------------------------------------------
-FROM dunglas/frankenphp:1.14.2-php8.4-bookworm AS base
+FROM dunglas/frankenphp:1.14.3-php8.4-bookworm AS base
 
 # Debian security updates (CI fails on fixable critical findings), curl for
 # health checks, poppler-utils and tesseract-ocr (English) to read scanned
