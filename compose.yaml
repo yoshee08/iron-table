@@ -152,7 +152,7 @@ services:
       - no-new-privileges:true
 
   ollama:
-    image: ollama/ollama:0.40.24
+    image: ollama/ollama:0.40.26
     profiles: ["ai"]
     restart: unless-stopped
     # Keep the local model small (spec section 9.1).
