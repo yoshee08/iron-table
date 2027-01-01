@@ -90,7 +90,7 @@ The `.sh` scripts run on Linux, macOS and, on Windows, in Git Bash (from Git for
 - A scenario is one YAML file. The format is in the design specification, section 6. The example is `src/resources/scenarios/phish-to-mailbox-rule.yaml` (also in **Scenarios** > **Import a scenario**).
 - Before you check a scenario, prepare the current IR plan:
   1. Open **IR plan**, then **Organization profile**. Type the values that scenarios use, for example the name of the CISO.
-  2. On each section that a scenario expects, select **Correct this section** and type the plan concept, for example `severity_table`.
+  2. On each section that a scenario expects, select **Correct this section** and type the plan concept, for example `severity_table`. With AI, select **Give plan concepts with AI** to do this for all sections without a concept.
 - A new plan version keeps the profile and the plan concepts of the version before it.
 - The scenario page shows the consistency check. Correct all errors with **Edit the YAML**. To keep the old version, change `meta.version` and import the file again.
 
@@ -138,15 +138,18 @@ Framework mappings are data files in `src/resources/mappings/`. Add a file to ma
 
 ### AI assistance (optional)
 
-- The AI writes scenario drafts in small steps: the outline and the facts, then one inject text, one artifact or one rubric at a time. Moderators check each step.
+- The AI reads the current IR plan and designs one incident. It follows the incident from the first sign to the lessons learned.
+- The AI works in small steps: the storyline and the facts, then one inject text, one artifact or one rubric at a time. Write the injects in order. Moderators check each step.
+- The storyline and the inject notes are for moderators only. Participants do not see them.
 - The application works without AI. AI is off by default.
-- The AI never sees the IR plan or the values of the organization profile.
+- The AI reads the text of the IR plan. It never gets the values of the organization profile: it uses placeholders such as `{{org.role.ciso.name}}`.
+- With the local provider (Ollama), the IR plan stays on the server.
 
 Claude (Anthropic) is the default provider for text and pictures. To use it:
 
 1. Create an API key in the Claude Console (https://platform.claude.com). A claude.ai or Claude Code subscription login cannot be used: Anthropic does not allow other applications to use it. Claude Max, Ultra and Team plans include monthly API credits that you can claim on claude.ai for the Console.
 2. In `.env`, set `AI_ENABLED=true` and `AI_API_KEY=<your key>`. The default model is `claude-opus-5-6`. It needs 30-day data retention. If your organization has zero data retention, set `AI_MODEL=claude-opus-5-5`.
-3. Run `docker compose up -d`. The scenario text and the picture prompts go to Anthropic. The IR plan and the organization profile values do not.
+3. Run `docker compose up -d`. The scenario text, the IR plan text and the picture prompts go to Anthropic. The organization profile values do not.
 
 To use the local AI (nothing leaves the server):
 

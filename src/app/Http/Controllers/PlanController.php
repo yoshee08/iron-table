@@ -6,10 +6,12 @@ namespace App\Http\Controllers;
 
 use App\Models\IrPlan;
 use App\Models\PlanSection;
+use App\Services\Ai\Provider;
 use App\Services\PlanParser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -95,6 +97,8 @@ class PlanController
                 ? $plan->sections
                 : PlanSection::query()->where('ir_plan_id', $plan->id)->matching($terms)->get(),
             'isCurrent' => IrPlan::current()?->is($plan) ?? false,
+            // Where the plan text goes when the AI gives the plan concepts.
+            'notice' => Gate::allows('use-ai') ? app(Provider::class)->notice() : '',
         ]);
     }
 

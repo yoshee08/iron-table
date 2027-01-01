@@ -100,6 +100,9 @@
                                 <strong>{{ $isReleased ? 'Released' : ($isNext ? 'Suggested next' : 'Not released') }}</strong>
                             </p>
                             <p class="font-medium">{{ $inject['title'] }}</p>
+                            @isset($inject['notes'])
+                                <p class="text-xs text-zinc-600 dark:text-zinc-400">{{ $inject['notes'] }}</p>
+                            @endisset
                             @if (! empty($inject['expected_plan']))
                                 <p class="text-xs text-zinc-600 dark:text-zinc-400">Expected plan: {{ implode(', ', $inject['expected_plan']) }}</p>
                             @endif

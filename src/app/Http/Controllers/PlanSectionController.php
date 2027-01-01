@@ -6,12 +6,15 @@ namespace App\Http\Controllers;
 
 use App\Models\IrPlan;
 use App\Models\PlanSection;
+use App\Services\Ai\AiException;
+use App\Services\Ai\PlanTagger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
  * Moderators correct the sections that the import found (spec section 5.1, step 3).
+ * The AI can give each section a plan concept (spec section 9.2).
  */
 class PlanSectionController
 {
@@ -44,5 +47,21 @@ class PlanSectionController
         $section->delete();
 
         return redirect()->route('plans.show', $plan)->with('status', 'Section deleted.');
+    }
+
+    /**
+     * The AI reads the sections without a plan concept and gives each one a concept.
+     */
+    public function tag(IrPlan $plan, PlanTagger $tagger): RedirectResponse
+    {
+        set_time_limit(0);
+        try {
+            $tagged = $tagger->tagUntagged($plan);
+        } catch (AiException $e) {
+            return redirect()->route('plans.show', $plan)->with('ai_error', $e->getMessage());
+        }
+
+        return redirect()->route('plans.show', $plan)
+            ->with('status', "The AI gave plan concepts to $tagged sections. Check them. To change one, select \"Correct this section\".");
     }
 }

@@ -13,7 +13,7 @@ class AnthropicProvider extends Provider
 
     public function notice(): string
     {
-        return "Claude (Anthropic, model {$this->model}). The scenario text goes to Anthropic. The IR plan and the organization profile values do not.";
+        return "Claude (Anthropic, model {$this->model}). The scenario text and the IR plan text go to Anthropic. The organization profile values do not.";
     }
 
     protected function send(string $instructions, string $request, array $schema): string

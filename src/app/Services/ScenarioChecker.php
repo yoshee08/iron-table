@@ -65,6 +65,7 @@ class ScenarioChecker
         }
 
         $this->optionalText($data, 'briefing', 'The scenario');
+        $this->optionalText($data, 'storyline', 'The scenario');
         if (isset($data['objectives'])) {
             if (! is_array($data['objectives']) || ! array_is_list($data['objectives'])) {
                 $this->fail('objectives must be a list.');
@@ -116,6 +117,7 @@ class ScenarioChecker
 
             $where = "Inject $id";
             $this->optionalText($inject, 'body', $where);
+            $this->optionalText($inject, 'notes', $where);
             $this->optionalText($inject, 'next', $where);
             $this->optionalText($inject, 'phase', $where);
             $this->optionalTextList($inject, 'audience', $where);
@@ -175,7 +177,7 @@ class ScenarioChecker
         $values = $org + $facts;
 
         $scenario = $data;
-        foreach (['briefing', 'objectives', 'rubric'] as $part) {
+        foreach (['briefing', 'storyline', 'objectives', 'rubric'] as $part) {
             if (isset($scenario[$part])) {
                 $scenario[$part] = $this->fillAll($scenario[$part], $values, $part);
             }

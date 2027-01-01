@@ -4,7 +4,11 @@
 
     <form method="POST" action="{{ route('scenarios.draft.store') }}" class="max-w-md">
         @csrf
-        <p class="mb-4 text-sm">The AI writes the outline and the facts first. Then you write each inject, artifact and rubric with the AI buttons on the scenario page, one at a time. A small local model can take up to a minute for each step. Check every part: the AI makes mistakes.</p>
+        @if ($plan)
+            <p class="mb-4 text-sm">The AI reads IR plan version {{ $plan->version }} and designs one incident. It follows the incident from the first sign through containment, recovery, reporting and lessons learned. First it writes the storyline, the facts and one step for each inject. Then you write each inject, artifact and rubric with the AI buttons on the scenario page, in order. If no plan section has a plan concept, the AI gives the concepts first. A small local model can take up to a minute for each step. Check every part: the AI makes mistakes.</p>
+        @else
+            <p role="alert" class="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm dark:border-red-700 dark:bg-red-950">There is no IR plan. The AI builds the scenario on the plan. <a href="{{ route('plans.create') }}" class="underline underline-offset-4">Upload the plan</a> first.</p>
+        @endif
         <x-field name="incident" label="Incident type (for example: ransomware on a file server, phishing, lost laptop)" required />
         <div class="mb-4">
             <label for="difficulty" class="mb-1 block text-sm font-medium">Difficulty</label>
@@ -14,7 +18,7 @@
                 @endforeach
             </select>
         </div>
-        <x-field name="injects" label="Number of injects (2 to 6)" type="number" min="2" max="6" :value="4" required />
-        <x-button>Write the outline and the facts</x-button>
+        <x-field name="injects" label="Number of injects (3 to 10)" type="number" min="3" max="10" :value="6" required />
+        <x-button>Write the storyline and the facts</x-button>
     </form>
 </x-layouts.app>

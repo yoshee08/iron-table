@@ -61,6 +61,7 @@ Route::middleware('auth')->group(function () {
                 Route::get('/scenarios/draft', [AiScenarioController::class, 'create'])->name('scenarios.draft');
                 Route::post('/scenarios/draft', [AiScenarioController::class, 'store'])->name('scenarios.draft.store');
                 Route::post('/scenarios/{scenario}/ai/{inject}/{step}', [AiScenarioController::class, 'step'])->name('scenarios.ai');
+                Route::post('/plans/{plan}/concepts', [PlanSectionController::class, 'tag'])->name('plans.concepts');
             });
             Route::post('/scenarios', [ScenarioController::class, 'store'])->name('scenarios.store');
             Route::get('/scenarios/{scenario}', [ScenarioController::class, 'show'])->name('scenarios.show');

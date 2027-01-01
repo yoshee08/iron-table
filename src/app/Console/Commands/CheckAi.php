@@ -7,13 +7,15 @@ namespace App\Console\Commands;
 use App\Models\IrPlan;
 use App\Services\Ai\AiException;
 use App\Services\Ai\ImageProvider;
+use App\Services\Ai\PlanTagger;
 use App\Services\Ai\Provider;
 use App\Services\Ai\ScenarioDrafter;
 use App\Services\ScenarioChecker;
 use Illuminate\Console\Command;
 
 /**
- * Tests the AI settings: writes one small scenario draft with all AI steps,
+ * Tests the AI settings: gives plan concepts to some plan sections (not saved),
+ * writes one small scenario draft with all AI steps,
  * checks it, and makes one picture if an image provider is set (spec section 9).
  * It saves nothing.
  */
@@ -34,15 +36,22 @@ class CheckAi extends Command
         $plan = IrPlan::current();
         $concepts = $plan?->concepts() ?? [];
         $org = $plan?->profileValues() ?? [];
+        if ($plan === null) {
+            $this->warn('There is no IR plan, so the AI drafts without one.');
+        }
 
         try {
-            $scenario = $this->step('Outline and facts', fn () => $drafter->start('A phishing email leads to a stolen mailbox', 'beginner', 2));
+            if ($plan !== null) {
+                $tags = $this->step('Plan concepts', fn () => (new PlanTagger($ai))->tag($plan->sections->take(5)));
+                $this->line('Plan concepts for the first 5 sections: '.(implode(', ', $tags) ?: 'none').' (not saved).');
+            }
+            $scenario = $this->step('Storyline, facts', fn () => $drafter->start('A phishing email leads to a stolen mailbox', 'beginner', 2, $plan));
             foreach (array_keys($scenario['injects']) as $n) {
-                $scenario = $this->step('Inject '.($n + 1).' text', fn () => $drafter->inject($scenario, $n, $concepts, array_keys($org)));
+                $scenario = $this->step('Inject '.($n + 1).' text', fn () => $drafter->inject($scenario, $n, $plan));
             }
             $scenario = $this->step('Artifact', fn () => $drafter->artifact($scenario, 0));
             $scenario = $this->step('Picture prompt', fn () => $drafter->picture($scenario, 0));
-            $scenario = $this->step('Rubric', fn () => $drafter->rubric($scenario, 0));
+            $scenario = $this->step('Rubric', fn () => $drafter->rubric($scenario, 0, $plan));
         } catch (AiException $e) {
             $this->error('The AI failed: '.$e->getMessage());
 
