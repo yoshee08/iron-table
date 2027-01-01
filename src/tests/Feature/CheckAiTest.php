@@ -45,7 +45,7 @@ class CheckAiTest extends TestCase
             'Check: Inject inj-1, artifact 2 is a picture without an image. Generate the picture or upload one.',
         ];
         $this->assertSame($checks, array_values(preg_grep('/^Check: /', explode("\n", $output))));
-        foreach (['Outline and facts', 'Corrections needed: 2.', 'Picture: image/png', 'OK: the AI settings work.'] as $line) {
+        foreach (['There is no IR plan, so the AI drafts without one.', 'Storyline, facts', 'Corrections needed: 2.', 'Picture: image/png', 'OK: the AI settings work.'] as $line) {
             $this->assertStringContainsString($line, $output);
         }
 

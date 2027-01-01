@@ -17,7 +17,7 @@
         <p role="alert" class="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm dark:border-red-700 dark:bg-red-950">{{ session('ai_error') }}</p>
     @endif
     @can('use-ai')
-        <p class="mb-4 text-sm text-zinc-600 dark:text-zinc-400">The AI buttons write one part of an inject. They save the YAML again, so comments in the YAML are removed.</p>
+        <p class="mb-4 text-sm text-zinc-600 dark:text-zinc-400">The AI buttons write one part of an inject from the storyline and the IR plan. Write the injects in order: each inject uses the text of the injects before it. The buttons save the YAML again, so comments in the YAML are removed.</p>
     @endcan
 
     <section aria-labelledby="check" class="mb-8">
@@ -73,6 +73,11 @@
         <p class="mb-8 whitespace-pre-line text-sm">{{ $filled['briefing'] }}</p>
     @endisset
 
+    @isset($filled['storyline'])
+        <h2 class="mb-2 text-lg font-semibold">Storyline (moderators only)</h2>
+        <p class="mb-8 whitespace-pre-line text-sm">{{ $filled['storyline'] }}</p>
+    @endisset
+
     <h2 class="mb-2 text-lg font-semibold">Injects</h2>
     <ol class="space-y-4">
         @foreach ($filled['injects'] as $n => $inject)
@@ -80,9 +85,13 @@
                 <h3 class="mb-1 font-semibold">{{ $inject['title'] }}</h3>
                 <p class="mb-2 text-zinc-600 dark:text-zinc-400">
                     <span class="font-mono">{{ $inject['id'] }}</span> ·
+                    @isset($inject['phase']) {{ $inject['phase'] }} · @endisset
                     @isset($inject['day']) day {{ $inject['day'] }} @endisset {{ $inject['at'] }}
                     @isset($inject['audience']) · for {{ implode(', ', $inject['audience']) }} @endisset
                 </p>
+                @isset($inject['notes'])
+                    <p class="mb-2 whitespace-pre-line text-zinc-600 dark:text-zinc-400"><span class="font-medium">Moderator notes:</span> {{ $inject['notes'] }}</p>
+                @endisset
                 @isset($inject['body'])
                     <p class="mb-2 whitespace-pre-line">{{ $inject['body'] }}</p>
                 @endisset

@@ -12,6 +12,16 @@
     @if (session('status'))
         <p role="status" class="mb-4 rounded border border-green-300 bg-green-50 p-3 text-sm dark:border-green-700 dark:bg-green-950">{{ session('status') }}</p>
     @endif
+    @if (session('ai_error'))
+        <p role="alert" class="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm dark:border-red-700 dark:bg-red-950">{{ session('ai_error') }}</p>
+    @endif
+    @can('use-ai')
+        <form method="POST" action="{{ route('plans.concepts', $plan) }}" class="mb-4">
+            @csrf
+            <p class="mb-2 text-sm">Scenarios name the parts of the plan that they test with plan concepts, for example <span class="font-mono">containment</span>. The AI can read the sections that have no concept and give each one a concept. {{ $notice }}</p>
+            <button type="submit" class="rounded border border-zinc-300 px-2 py-1 text-xs hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">Give plan concepts with AI</button>
+        </form>
+    @endcan
 
     <form method="GET" action="{{ route('plans.show', $plan) }}" class="mb-6 flex max-w-md gap-2" role="search">
         <label for="q" class="sr-only">Search the plan</label>

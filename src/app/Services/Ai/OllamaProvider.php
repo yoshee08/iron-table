@@ -15,7 +15,7 @@ class OllamaProvider extends Provider
 {
     public function notice(): string
     {
-        return "Local AI (model {$this->model}). The scenario text stays on this server.";
+        return "Local AI (model {$this->model}). The scenario text and the IR plan stay on this server.";
     }
 
     protected function send(string $instructions, string $request, array $schema): string
@@ -25,6 +25,8 @@ class OllamaProvider extends Provider
                 'model' => $this->model,
                 'stream' => false,
                 'format' => $schema,
+                // Room for the IR plan text: Ollama uses a small context window by default.
+                'options' => ['num_ctx' => 16384],
                 'messages' => [
                     ['role' => 'system', 'content' => $instructions],
                     ['role' => 'user', 'content' => $request],

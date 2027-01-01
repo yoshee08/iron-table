@@ -17,7 +17,7 @@ class OpenAiCompatibleProvider extends Provider
     public function notice(): string
     {
         $host = (string) parse_url($this->baseUrl, PHP_URL_HOST);
-        $notice = "AI service {$host} (model {$this->model}). The scenario text goes to this service. The IR plan and the organization profile values do not.";
+        $notice = "AI service {$host} (model {$this->model}). The scenario text and the IR plan text go to this service. The organization profile values do not.";
 
         if (str_contains($host, 'deepseek')) {
             $notice .= ' Warning: DeepSeek processes data in China. Do not use it if your organization handles Controlled Unclassified Information (CUI) or export-controlled data.';

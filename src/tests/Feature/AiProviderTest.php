@@ -59,7 +59,7 @@ class AiProviderTest extends TestCase
 
         $this->assertAiError(fn () => $ai->json('Rules.', 'Task.', self::SCHEMA), 'The AI gave an answer in the wrong format.');
         $this->assertAiError(fn () => $ai->json('Rules.', 'Task.', self::SCHEMA), 'docker compose exec ollama ollama pull qwen2.5:1.5b');
-        $this->assertStringContainsString('stays on this server', $ai->notice());
+        $this->assertStringContainsString('stay on this server', $ai->notice());
     }
 
     public function test_an_openai_compatible_service_gets_json_mode_and_the_key(): void
